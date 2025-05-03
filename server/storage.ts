@@ -34,6 +34,10 @@ export interface Storage {
   getWearsByItem: (itemId: number) => Promise<schema.Wear[]>;
   getAllWears: () => Promise<schema.WearWithItem[]>;
   
+  // Settings
+  getSettings: () => Promise<schema.Settings>;
+  updateSettings: (data: Partial<schema.SettingsInsert>) => Promise<schema.Settings>;
+  
   // Analytics
   getRecentlyWornItems: (limit?: number) => Promise<any[]>;
   getLeastWornItems: (limit?: number) => Promise<any[]>;
@@ -146,6 +150,55 @@ export const storage: Storage = {
       },
       orderBy: desc(schema.wears.date)
     });
+  },
+  
+  // Settings
+  async getSettings() {
+    // Get the first settings entry or create default settings if none exist
+    const settings = await db.query.settings.findFirst();
+    
+    if (settings) {
+      return settings;
+    } else {
+      // Create default settings
+      const [newSettings] = await db.insert(schema.settings)
+        .values({
+          currency: "USD",
+          currencySymbol: "$"
+        })
+        .returning();
+      
+      return newSettings;
+    }
+  },
+  
+  async updateSettings(data: Partial<schema.SettingsInsert>) {
+    // Get the first settings entry
+    const settings = await db.query.settings.findFirst();
+    
+    if (settings) {
+      // Update existing settings
+      const [updatedSettings] = await db.update(schema.settings)
+        .set({
+          ...data,
+          updatedAt: new Date()
+        })
+        .where(eq(schema.settings.id, settings.id))
+        .returning();
+      
+      return updatedSettings;
+    } else {
+      // Create new settings if none exist
+      const [newSettings] = await db.insert(schema.settings)
+        .values({
+          ...data,
+          currency: data.currency || "USD",
+          currencySymbol: data.currencySymbol || "$"
+        })
+        .returning();
+      
+      return newSettings;
+    }
   },
   
   // Analytics
