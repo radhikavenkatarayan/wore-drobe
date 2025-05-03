@@ -109,10 +109,9 @@ export function Sidebar({ mobileMenuOpen, setMobileMenuOpen }: SidebarProps) {
                   key={category.id} 
                   href={`/items?category=${category.id}`}
                   onClick={closeMenu}
+                  className="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                 >
-                  <a className="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-600 hover:bg-gray-50 hover:text-gray-900">
-                    {category.name}
-                  </a>
+                  {category.name}
                 </Link>
               ))}
             </div>
@@ -133,15 +132,17 @@ interface NavLinkProps {
 
 function NavLink({ href, icon, label, active, onClick }: NavLinkProps) {
   return (
-    <Link href={href} onClick={onClick}>
-      <a className={`flex items-center px-3 py-2 text-sm font-medium rounded-md ${
+    <Link 
+      href={href} 
+      onClick={onClick}
+      className={`flex items-center px-3 py-2 text-sm font-medium rounded-md ${
         active
           ? "bg-blue-50 text-blue-600"
           : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-      }`}>
-        {icon}
-        {label}
-      </a>
+      }`}
+    >
+      {icon}
+      {label}
     </Link>
   );
 }
