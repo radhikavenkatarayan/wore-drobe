@@ -1,0 +1,170 @@
+import { useState } from "react";
+import { Item } from "@shared/schema";
+import { formatCurrency, formatDate, formatDateRelative } from "@/lib/utils";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+
+interface ItemCardProps {
+  item: Item;
+  onDelete: () => void;
+  onEdit: () => void;
+  onLogWear: () => void;
+}
+
+export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCardProps) {
+  // Fetch category to display category name
+  const { data: category } = useQuery({
+    queryKey: ['/api/categories', item.categoryId],
+    select: (data) => data,
+    enabled: !!item.categoryId
+  });
+  
+  // Fetch wears for this item
+  const { data: wears, isLoading: wearsLoading } = useQuery({
+    queryKey: ['/api/wears', { itemId: item.id }],
+    enabled: !!item.id
+  });
+  
+  // Calculate wear count and last worn date
+  const wearCount = wears?.length || 0;
+  const lastWorn = wears?.length > 0 ? wears[0].date : null;
+  
+  // Format cost per wear
+  const costPerWear = item.cost && wearCount > 0 
+    ? formatCurrency(parseFloat(item.cost as any) / wearCount) 
+    : formatCurrency(item.cost);
+  
+  // Determine background color based on wear status
+  let statusClass = "bg-gray-50";
+  let statusText = "";
+  
+  if (wearCount === 0) {
+    statusClass = "bg-red-50";
+    statusText = "Never worn";
+  } else if (lastWorn) {
+    const lastWornDate = new Date(lastWorn);
+    const now = new Date();
+    const threeMonthsAgo = new Date();
+    threeMonthsAgo.setMonth(now.getMonth() - 3);
+    const oneMonthAgo = new Date();
+    oneMonthAgo.setMonth(now.getMonth() - 1);
+    
+    if (lastWornDate < threeMonthsAgo) {
+      statusClass = "bg-red-50";
+      statusText = "Last worn 3+ months ago";
+    } else if (lastWornDate < oneMonthAgo) {
+      statusClass = "bg-amber-50";
+      statusText = "Last worn 1+ month ago";
+    } else {
+      statusText = formatDateRelative(lastWorn);
+    }
+  }
+  
+  return (
+    <Card className={`overflow-hidden ${statusClass}`}>
+      <CardContent className="p-6">
+        <div className="flex justify-between items-start mb-2">
+          <h3 className="text-lg font-medium text-gray-800">{item.name}</h3>
+          {item.isFavorite && (
+            <span className="text-amber-500">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+              </svg>
+            </span>
+          )}
+        </div>
+        
+        <div className="space-y-2 mb-4">
+          <div className="flex justify-between text-sm">
+            <span className="text-gray-600">Category:</span>
+            <span className="font-medium">{category?.name || '-'}</span>
+          </div>
+          
+          {item.brand && (
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-600">Brand:</span>
+              <span className="font-medium">{item.brand}</span>
+            </div>
+          )}
+          
+          {item.color && (
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-600">Color:</span>
+              <span className="font-medium">{item.color}</span>
+            </div>
+          )}
+          
+          {item.cost !== null && item.cost !== undefined && (
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-600">Cost:</span>
+              <span className="font-medium">{formatCurrency(item.cost)}</span>
+            </div>
+          )}
+          
+          {item.purchaseDate && (
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-600">Purchased:</span>
+              <span className="font-medium">{formatDate(item.purchaseDate)}</span>
+            </div>
+          )}
+        </div>
+        
+        <div className="border-t border-gray-200 pt-4 mt-4">
+          <div className="flex justify-between mb-2">
+            <div className="text-sm text-gray-600">
+              {wearsLoading ? (
+                <Skeleton className="h-4 w-24" />
+              ) : (
+                <span>Worn {wearCount} {wearCount === 1 ? 'time' : 'times'}</span>
+              )}
+            </div>
+            {wearCount > 0 && item.cost && (
+              <div className="text-sm font-medium text-amber-600">
+                {costPerWear}/wear
+              </div>
+            )}
+          </div>
+          
+          {statusText && (
+            <Badge variant="outline" className={`mt-1 ${statusClass === "bg-red-50" ? "text-red-600 border-red-200" : statusClass === "bg-amber-50" ? "text-amber-600 border-amber-200" : "text-gray-600"}`}>
+              {statusText}
+            </Badge>
+          )}
+          
+          {item.notes && (
+            <div className="mt-3 text-sm text-gray-600 italic">
+              {item.notes}
+            </div>
+          )}
+        </div>
+        
+        <div className="mt-4 flex justify-end space-x-2">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={onDelete}
+            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+          >
+            Delete
+          </Button>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={onEdit}
+          >
+            Edit
+          </Button>
+          <Button 
+            size="sm" 
+            onClick={onLogWear}
+          >
+            Log Wear
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

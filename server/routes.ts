@@ -1,0 +1,275 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { itemCreateSchema, wearCreateSchema } from "@shared/schema";
+import { ZodError } from "zod";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // API prefix
+  const apiPrefix = "/api";
+  
+  // Categories Routes
+  app.get(`${apiPrefix}/categories`, async (req, res) => {
+    try {
+      const categories = await storage.getAllCategories();
+      return res.json(categories);
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+      return res.status(500).json({ message: "Failed to fetch categories" });
+    }
+  });
+  
+  app.get(`${apiPrefix}/categories/:id`, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid category ID" });
+      }
+      
+      const category = await storage.getCategoryById(id);
+      if (!category) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      
+      return res.json(category);
+    } catch (error) {
+      console.error("Error fetching category:", error);
+      return res.status(500).json({ message: "Failed to fetch category" });
+    }
+  });
+  
+  app.post(`${apiPrefix}/categories`, async (req, res) => {
+    try {
+      const categoryData = req.body;
+      const newCategory = await storage.createCategory(categoryData);
+      return res.status(201).json(newCategory);
+    } catch (error) {
+      console.error("Error creating category:", error);
+      if (error instanceof ZodError) {
+        return res.status(400).json({ message: "Invalid category data", errors: error.errors });
+      }
+      return res.status(500).json({ message: "Failed to create category" });
+    }
+  });
+  
+  // Items Routes
+  app.get(`${apiPrefix}/items`, async (req, res) => {
+    try {
+      const categoryId = req.query.categoryId ? parseInt(req.query.categoryId as string) : undefined;
+      
+      let items;
+      if (categoryId && !isNaN(categoryId)) {
+        items = await storage.getItemsByCategory(categoryId);
+      } else {
+        items = await storage.getAllItems();
+      }
+      
+      return res.json(items);
+    } catch (error) {
+      console.error("Error fetching items:", error);
+      return res.status(500).json({ message: "Failed to fetch items" });
+    }
+  });
+  
+  app.get(`${apiPrefix}/items/:id`, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid item ID" });
+      }
+      
+      const item = await storage.getItemById(id);
+      if (!item) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+      
+      return res.json(item);
+    } catch (error) {
+      console.error("Error fetching item:", error);
+      return res.status(500).json({ message: "Failed to fetch item" });
+    }
+  });
+  
+  app.post(`${apiPrefix}/items`, async (req, res) => {
+    try {
+      // Validate request body
+      const validatedData = itemCreateSchema.parse(req.body);
+      
+      // Convert purchase date string to Date object if present
+      const purchaseDate = validatedData.purchaseDate 
+        ? new Date(validatedData.purchaseDate) 
+        : undefined;
+      
+      const itemData = {
+        ...validatedData,
+        purchaseDate
+      };
+      
+      const newItem = await storage.createItem(itemData);
+      return res.status(201).json(newItem);
+    } catch (error) {
+      console.error("Error creating item:", error);
+      if (error instanceof ZodError) {
+        return res.status(400).json({ message: "Invalid item data", errors: error.errors });
+      }
+      return res.status(500).json({ message: "Failed to create item" });
+    }
+  });
+  
+  app.put(`${apiPrefix}/items/:id`, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid item ID" });
+      }
+      
+      // Validate request body
+      const validatedData = itemCreateSchema.parse(req.body);
+      
+      // Convert purchase date string to Date object if present
+      const purchaseDate = validatedData.purchaseDate 
+        ? new Date(validatedData.purchaseDate) 
+        : undefined;
+      
+      const itemData = {
+        ...validatedData,
+        purchaseDate
+      };
+      
+      const updatedItem = await storage.updateItem(id, itemData);
+      if (!updatedItem) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+      
+      return res.json(updatedItem);
+    } catch (error) {
+      console.error("Error updating item:", error);
+      if (error instanceof ZodError) {
+        return res.status(400).json({ message: "Invalid item data", errors: error.errors });
+      }
+      return res.status(500).json({ message: "Failed to update item" });
+    }
+  });
+  
+  app.delete(`${apiPrefix}/items/:id`, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid item ID" });
+      }
+      
+      const success = await storage.deleteItem(id);
+      if (!success) {
+        return res.status(404).json({ message: "Item not found or could not be deleted" });
+      }
+      
+      return res.status(204).end();
+    } catch (error) {
+      console.error("Error deleting item:", error);
+      return res.status(500).json({ message: "Failed to delete item" });
+    }
+  });
+  
+  // Wears Routes
+  app.get(`${apiPrefix}/wears`, async (req, res) => {
+    try {
+      const itemId = req.query.itemId ? parseInt(req.query.itemId as string) : undefined;
+      
+      let wears;
+      if (itemId && !isNaN(itemId)) {
+        wears = await storage.getWearsByItem(itemId);
+      } else {
+        wears = await storage.getAllWears();
+      }
+      
+      return res.json(wears);
+    } catch (error) {
+      console.error("Error fetching wears:", error);
+      return res.status(500).json({ message: "Failed to fetch wears" });
+    }
+  });
+  
+  app.post(`${apiPrefix}/wears`, async (req, res) => {
+    try {
+      // Validate request body
+      const validatedData = wearCreateSchema.parse(req.body);
+      
+      // Convert date string to Date object if present
+      const date = validatedData.date 
+        ? new Date(validatedData.date) 
+        : new Date();
+      
+      const wearData = {
+        itemId: validatedData.itemId,
+        date,
+        notes: validatedData.notes || undefined
+      };
+      
+      const newWear = await storage.logWear(wearData);
+      return res.status(201).json(newWear);
+    } catch (error) {
+      console.error("Error logging wear:", error);
+      if (error instanceof ZodError) {
+        return res.status(400).json({ message: "Invalid wear data", errors: error.errors });
+      }
+      return res.status(500).json({ message: "Failed to log wear" });
+    }
+  });
+  
+  // Analytics Routes
+  app.get(`${apiPrefix}/analytics/recently-worn`, async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 3;
+      const recentlyWorn = await storage.getRecentlyWornItems(limit);
+      return res.json(recentlyWorn);
+    } catch (error) {
+      console.error("Error fetching recently worn items:", error);
+      return res.status(500).json({ message: "Failed to fetch recently worn items" });
+    }
+  });
+  
+  app.get(`${apiPrefix}/analytics/least-worn`, async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 3;
+      const leastWorn = await storage.getLeastWornItems(limit);
+      return res.json(leastWorn);
+    } catch (error) {
+      console.error("Error fetching least worn items:", error);
+      return res.status(500).json({ message: "Failed to fetch least worn items" });
+    }
+  });
+  
+  app.get(`${apiPrefix}/analytics/category-stats`, async (req, res) => {
+    try {
+      const categoryStats = await storage.getCategoryStats();
+      return res.json(categoryStats);
+    } catch (error) {
+      console.error("Error fetching category stats:", error);
+      return res.status(500).json({ message: "Failed to fetch category stats" });
+    }
+  });
+  
+  app.get(`${apiPrefix}/analytics/monthly-trends`, async (req, res) => {
+    try {
+      const months = req.query.months ? parseInt(req.query.months as string) : 6;
+      const monthlyTrends = await storage.getMonthlyWearTrends(months);
+      return res.json(monthlyTrends);
+    } catch (error) {
+      console.error("Error fetching monthly trends:", error);
+      return res.status(500).json({ message: "Failed to fetch monthly trends" });
+    }
+  });
+  
+  app.get(`${apiPrefix}/analytics/dashboard-stats`, async (req, res) => {
+    try {
+      const dashboardStats = await storage.getDashboardStats();
+      return res.json(dashboardStats);
+    } catch (error) {
+      console.error("Error fetching dashboard stats:", error);
+      return res.status(500).json({ message: "Failed to fetch dashboard stats" });
+    }
+  });
+  
+  const httpServer = createServer(app);
+  return httpServer;
+}
