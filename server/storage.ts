@@ -153,7 +153,7 @@ export const storage: Storage = {
     const result = await db.select({
       item: schema.items,
       category: schema.categories,
-      lastWorn: schema.wears.date,
+      lastWorn: sql<string>`max(${schema.wears.date})`.mapWith(String),
       wearCount: sql<number>`count(${schema.wears.id})`.mapWith(Number)
     })
     .from(schema.items)
