@@ -6,6 +6,23 @@ async function seed() {
   try {
     console.log("Starting database seed...");
     
+    // Check if settings already exist
+    const existingSettings = await db.query.settings.findMany();
+    
+    // Only seed settings if none exist
+    if (existingSettings.length === 0) {
+      console.log("Seeding default settings...");
+      
+      await db.insert(schema.settings).values({
+        currency: "USD",
+        currencySymbol: "$"
+      });
+      
+      console.log("Default settings seeded successfully!");
+    } else {
+      console.log("Settings already exist, skipping settings seed.");
+    }
+    
     // Check if categories already exist
     const existingCategories = await db.query.categories.findMany();
     

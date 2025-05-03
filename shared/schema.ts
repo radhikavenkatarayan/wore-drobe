@@ -33,6 +33,15 @@ export const wears = pgTable("wears", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Settings table for user preferences
+export const settings = pgTable("settings", {
+  id: serial("id").primaryKey(),
+  currency: text("currency").default("USD").notNull(),
+  currencySymbol: text("currency_symbol").default("$").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull()
+});
+
 // Define relations
 export const categoriesRelations = relations(categories, ({ many }) => ({
   items: many(items)
@@ -91,3 +100,8 @@ export type Wear = typeof wears.$inferSelect;
 export type WearInsert = z.infer<typeof wearsInsertSchema>;
 export type WearCreate = z.infer<typeof wearCreateSchema>;
 export type WearWithItem = Wear & { item: Item };
+
+// Settings schemas
+export const settingsInsertSchema = createInsertSchema(settings);
+export type SettingsInsert = z.infer<typeof settingsInsertSchema>;
+export type Settings = typeof settings.$inferSelect;
