@@ -258,6 +258,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Handle GET request for QR code scanning route (used for the frontend success page)
+  app.get(`${apiPrefix}/wear`, async (req, res) => {
+    try {
+      const itemId = req.query.id ? parseInt(req.query.id as string) : null;
+      
+      if (!itemId || isNaN(itemId)) {
+        return res.status(400).json({ message: "Invalid item ID" });
+      }
+      
+      // Check if the item exists
+      const item = await storage.getItemById(itemId);
+      if (!item) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+      
+      // Create wear data with current date
+      const wearData = {
+        itemId,
+        date: new Date(),
+        notes: "Scanned from QR code"
+      };
+      
+      const newWear = await storage.logWear(wearData);
+      
+      // Return the item data along with the new wear for the frontend
+      return res.status(201).json({
+        wear: newWear,
+        item: item
+      });
+    } catch (error) {
+      console.error("Error logging wear from QR code:", error);
+      return res.status(500).json({ message: "Failed to log wear" });
+    }
+  });
+  
   // Analytics Routes
   app.get(`${apiPrefix}/analytics/recently-worn`, async (req, res) => {
     try {
