@@ -19,7 +19,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Item, Category, Wear } from "@shared/schema";
+import { Item, Category, Wear, Settings } from "@shared/schema";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Trash2, Edit, Tag } from "lucide-react";
 
