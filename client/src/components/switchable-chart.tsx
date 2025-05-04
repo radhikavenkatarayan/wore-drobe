@@ -283,16 +283,19 @@ export default function SwitchableChart({
   
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-medium">Charts & Analytics</h3>
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="text-xl font-bold flex items-center">
+          <span className="mr-2">📊</span>
+          <span>Analytics Dashboard</span>
+        </h3>
         
         <Select value={selectedView} onValueChange={(value) => setSelectedView(value as ChartViewOption)}>
-          <SelectTrigger className="w-[220px]">
+          <SelectTrigger className="w-[220px] border-blue-200 hover:border-blue-300 focus:ring-blue-200">
             <SelectValue placeholder="Select chart view" />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectLabel>Select Chart View</SelectLabel>
+              <SelectLabel>Chart Visualization</SelectLabel>
               <SelectItem value="cost-per-wear">Best & Worst Cost Per Wear</SelectItem>
               <SelectItem value="monthly-trends">Monthly Wear Trends</SelectItem>
               <SelectItem value="category-breakdown">Category Breakdown</SelectItem>
