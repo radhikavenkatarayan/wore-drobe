@@ -57,7 +57,7 @@ export default function ItemDetail() {
   // Fetch item wears
   const { data: wears, isLoading: wearsLoading } = useQuery<Wear[]>({
     queryKey: ["/api/wears", { itemId }],
-    enabled: !!itemId && activeTab === "history"
+    enabled: !!itemId && (activeTab === "history" || activeTab === "calendar" || activeTab === "sustainability")
   });
   
   // Delete item mutation
@@ -383,6 +383,17 @@ export default function ItemDetail() {
                   Highlighted dates indicate when you've worn this item
                 </div>
               </div>
+            </TabsContent>
+            
+            <TabsContent value="sustainability">
+              <SustainabilityCard
+                item={item}
+                wears={wears || []}
+                wearCount={wears?.length || 0}
+                totalCost={item?.cost}
+                currencySymbol={currencySymbol}
+                isLoading={itemLoading || wearsLoading}
+              />
             </TabsContent>
           </Tabs>
         </CardContent>

@@ -79,7 +79,10 @@ export default function EditItem() {
       cost: itemData.cost !== null ? parseFloat(itemData.cost as string) : undefined,
       purchaseDate: itemData.purchaseDate ? new Date(itemData.purchaseDate).toISOString().split('T')[0] : undefined,
       notes: itemData.notes || "",
-      isFavorite: itemData.isFavorite || false
+      isFavorite: itemData.isFavorite || false,
+      materialType: itemData.materialType || undefined,
+      acquisitionType: itemData.acquisitionType || "new",
+      estimatedWears: 0 // Not editable for existing items
     };
   };
   
