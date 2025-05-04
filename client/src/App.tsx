@@ -43,6 +43,7 @@ function Router() {
           <Route path="/wears" component={LogWear} />
           <Route path="/analytics" component={Analytics} />
           <Route path="/items/:id/qr" component={ItemQRCode} />
+          <Route path="/items/:id" component={ItemDetail} />
           <Route path="/wear" component={WearSuccess} />
           <Route component={NotFound} />
         </Switch>

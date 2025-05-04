@@ -99,7 +99,12 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
     <Card className={`overflow-hidden ${statusClass}`}>
       <CardContent className="p-6">
         <div className="flex justify-between items-start mb-2">
-          <h3 className="text-lg font-medium text-gray-800">{item.name}</h3>
+          <h3 
+            className="text-lg font-medium text-gray-800 cursor-pointer hover:text-primary hover:underline"
+            onClick={() => window.location.href = `/items/${item.id}`}
+          >
+            {item.name}
+          </h3>
           {item.isFavorite && (
             <span className="text-amber-500">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -197,6 +202,17 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
           </Button>
           
           <div className="flex space-x-2">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={() => window.location.href = `/items/${item.id}`}
+              className="text-gray-600 hover:text-gray-700 hover:bg-gray-50"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Details
+            </Button>
             <Button 
               variant="outline" 
               size="sm" 

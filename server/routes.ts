@@ -83,7 +83,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Item not found" });
       }
       
-      return res.json(item);
+      // Get wears for this item
+      const wears = await storage.getWearsByItem(id);
+      
+      // Calculate additional metrics
+      let costPerWear = null;
+      if (item.cost && wears.length > 0) {
+        costPerWear = parseFloat(item.cost as string) / wears.length;
+      }
+      
+      const lastWorn = wears.length > 0 ? wears[0].date : null;
+      
+      // Return detailed item data
+      return res.json({
+        ...item,
+        wears,
+        wearCount: wears.length,
+        costPerWear,
+        lastWorn
+      });
     } catch (error) {
       console.error("Error fetching item:", error);
       return res.status(500).json({ message: "Failed to fetch item" });
