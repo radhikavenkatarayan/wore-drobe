@@ -5,6 +5,7 @@ import StatCard from "@/components/stat-card";
 import ChartCard from "@/components/chart-card";
 import ItemListCard from "@/components/item-list-card";
 import SwitchableChart from "@/components/switchable-chart";
+import AIInsightsCard from "@/components/ai-insights-card";
 import { DashboardStats, CategoryStats, WearSummary, RecentlyWornItem, LeastWornItem, MostWornItem, NotWornItem } from "@/lib/types";
 import { Settings } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -272,8 +273,15 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* Recently Worn & Least Worn Items */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Smart Insights & Recently Worn Items */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <AIInsightsCard 
+          notWornItems={stats?.notWornItems}
+          mostWornItem={stats?.mostWornItem}
+          categoryStats={categoryStats}
+          isLoading={statsLoading || categoryStatsLoading}
+        />
+        
         <ItemListCard 
           title="Recently Worn" 
           items={recentlyWorn || []}
@@ -281,7 +289,10 @@ export default function Dashboard() {
           type="recent"
           isLoading={recentlyWornLoading}
         />
-        
+      </div>
+      
+      {/* Least Worn Items */}
+      <div className="mb-8">
         <ItemListCard 
           title="Least Worn" 
           items={leastWorn || []}

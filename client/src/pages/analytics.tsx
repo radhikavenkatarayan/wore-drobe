@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import ChartCard from "@/components/chart-card";
 import SwitchableChart from "@/components/switchable-chart";
+import AIRecommendations from "@/components/ai-recommendations";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -12,7 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatCurrency, formatDate, formatDateRelative, getWearStatus } from "@/lib/utils";
-import { LeastWornItem, CategoryStats, WearSummary } from "@/lib/types";
+import { LeastWornItem, CategoryStats, WearSummary, DashboardStats, MostWornItem } from "@/lib/types";
 import { Settings } from "@shared/schema";
 
 export default function Analytics() {
@@ -38,6 +39,14 @@ export default function Analytics() {
     queryKey: ['/api/analytics/least-worn', { limit: 10 }]
   });
   
+  // Fetch dashboard stats
+  const { data: dashboardStats, isLoading: statsLoading } = useQuery<DashboardStats>({
+    queryKey: ['/api/analytics/dashboard-stats']
+  });
+  
+  // Most worn items
+  const mostWornItems = dashboardStats?.mostWornItem ? [dashboardStats.mostWornItem] : [];
+  
   return (
     <div className="p-6">
       <div className="mb-6">
@@ -53,6 +62,16 @@ export default function Analytics() {
           leastWorn={leastWorn}
           currencySymbol={currencySymbol}
           isLoading={categoryStatsLoading || trendsLoading || leastWornLoading}
+        />
+      </div>
+      
+      {/* AI Recommendations */}
+      <div className="mb-8">
+        <AIRecommendations 
+          itemsData={leastWorn}
+          mostWornItems={mostWornItems}
+          dashboardStats={dashboardStats}
+          isLoading={leastWornLoading || statsLoading}
         />
       </div>
       
