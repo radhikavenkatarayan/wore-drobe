@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { itemCreateSchema, wearCreateSchema } from "@shared/schema";
 import { ZodError } from "zod";
+import { getSustainableAlternatives, getSustainabilityAnalysis } from "./services/openai-service";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // API prefix
