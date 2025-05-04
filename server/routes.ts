@@ -365,6 +365,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  app.get(`${apiPrefix}/analytics/most-worn`, async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 3;
+      const mostWorn = await storage.getMostWornItems(limit);
+      return res.json(mostWorn);
+    } catch (error) {
+      console.error("Error fetching most worn items:", error);
+      return res.status(500).json({ message: "Failed to fetch most worn items" });
+    }
+  });
+  
+  app.get(`${apiPrefix}/analytics/not-worn`, async (req, res) => {
+    try {
+      const days = req.query.days ? parseInt(req.query.days as string) : 60;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
+      const notWorn = await storage.getItemsNotWornInDays(days, limit);
+      return res.json(notWorn);
+    } catch (error) {
+      console.error("Error fetching items not worn:", error);
+      return res.status(500).json({ message: "Failed to fetch items not worn" });
+    }
+  });
+  
+  app.get(`${apiPrefix}/analytics/wardrobe-value`, async (req, res) => {
+    try {
+      const totalValue = await storage.getTotalWardrobeValue();
+      return res.json({ totalValue });
+    } catch (error) {
+      console.error("Error fetching wardrobe value:", error);
+      return res.status(500).json({ message: "Failed to fetch wardrobe value" });
+    }
+  });
+  
   const httpServer = createServer(app);
   return httpServer;
 }

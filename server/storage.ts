@@ -1,6 +1,6 @@
 import { db } from "@db";
 import * as schema from "@shared/schema";
-import { eq, and, desc, sql, asc, gte, lte, inArray, isNull, count, sum, avg } from "drizzle-orm";
+import { eq, and, desc, sql, asc, gte, lte, inArray, isNull, count, sum, avg, or } from "drizzle-orm";
 import { format, subMonths, startOfMonth, endOfMonth } from "date-fns";
 
 export interface WearSummary {
@@ -41,6 +41,9 @@ export interface Storage {
   // Analytics
   getRecentlyWornItems: (limit?: number) => Promise<any[]>;
   getLeastWornItems: (limit?: number) => Promise<any[]>;
+  getMostWornItems: (limit?: number) => Promise<any[]>;
+  getItemsNotWornInDays: (days?: number, limit?: number) => Promise<any[]>;
+  getTotalWardrobeValue: () => Promise<number>;
   getCategoryStats: () => Promise<CategoryStats[]>;
   getMonthlyWearTrends: (months?: number) => Promise<WearSummary[]>;
   getDashboardStats: () => Promise<any>;
@@ -282,6 +285,75 @@ export const storage: Storage = {
     return result.reverse();
   },
   
+  async getMostWornItems(limit = 3) {
+    // Get items with the most wear count
+    const itemsWithWearCount = await db.select({
+      item: schema.items,
+      category: schema.categories,
+      wearCount: sql<number>`count(${schema.wears.id})`.mapWith(Number),
+      lastWorn: sql<string>`max(${schema.wears.date})`.mapWith(String),
+      costPerWear: sql<number>`CASE WHEN count(${schema.wears.id}) > 0 THEN ${schema.items.cost} / count(${schema.wears.id}) ELSE ${schema.items.cost} END`.mapWith(Number)
+    })
+    .from(schema.items)
+    .leftJoin(schema.wears, eq(schema.items.id, schema.wears.itemId))
+    .innerJoin(schema.categories, eq(schema.items.categoryId, schema.categories.id))
+    .groupBy(schema.items.id, schema.categories.id)
+    .orderBy(desc(sql`count(${schema.wears.id})`), asc(sql`CASE WHEN count(${schema.wears.id}) > 0 THEN ${schema.items.cost} / count(${schema.wears.id}) ELSE ${schema.items.cost} END`))
+    .limit(limit);
+    
+    return itemsWithWearCount;
+  },
+  
+  async getItemsNotWornInDays(days = 60, limit = 5) {
+    const cutoffDate = subMonths(new Date(), days / 30); // Convert days to months for date-fns
+    
+    // Use a subquery to find items with no wear records or where last wear is before cutoff date
+    const itemsNotWorn = await db.select({
+      item: schema.items,
+      category: schema.categories,
+      lastWorn: sql<string>`max(${schema.wears.date})`.mapWith(String)
+    })
+    .from(schema.items)
+    .leftJoin(schema.wears, eq(schema.items.id, schema.wears.itemId))
+    .innerJoin(schema.categories, eq(schema.items.categoryId, schema.categories.id))
+    .groupBy(schema.items.id, schema.categories.id)
+    .having(
+      or(
+        isNull(sql`max(${schema.wears.date})`),
+        lte(sql`max(${schema.wears.date})`, cutoffDate)
+      )
+    )
+    .orderBy(asc(sql`max(${schema.wears.date})`), desc(schema.items.cost))
+    .limit(limit);
+    
+    // Calculate days since last worn in JavaScript
+    const result = itemsNotWorn.map(item => {
+      let daysSinceLastWorn = 999;
+      if (item.lastWorn) {
+        const lastWornDate = new Date(item.lastWorn);
+        const now = new Date();
+        const diffTime = Math.abs(now.getTime() - lastWornDate.getTime());
+        daysSinceLastWorn = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      }
+      return {
+        ...item,
+        daysSinceLastWorn
+      };
+    });
+    
+    return result;
+  },
+  
+  async getTotalWardrobeValue() {
+    // Get total value of all items
+    const totalValueResult = await db.select({
+      sum: sql<string>`sum(${schema.items.cost})`.mapWith(String)
+    })
+    .from(schema.items);
+    
+    return parseFloat(totalValueResult[0]?.sum || "0");
+  },
+  
   async getDashboardStats() {
     // Get total items
     const totalItemsResult = await db.select({
@@ -383,6 +455,13 @@ export const storage: Storage = {
         : "0.00"
     );
     
+    // Get most worn item
+    const mostWornItems = await this.getMostWornItems(1);
+    const mostWornItem = mostWornItems.length > 0 ? mostWornItems[0] : null;
+    
+    // Get items not worn in 60 days
+    const notWornItems = await this.getItemsNotWornInDays(60, 5);
+    
     return {
       totalItems,
       totalItemsChange: `+${totalItemsThisMonth} this month`,
@@ -391,7 +470,9 @@ export const storage: Storage = {
       wearsThisMonth,
       wearsThisMonthChange: `${wearsThisMonth - wearsLastMonth} from last month`,
       avgCostPerWear,
-      avgCostPerWearChange
+      avgCostPerWearChange,
+      mostWornItem,
+      notWornItems
     };
   }
 };
