@@ -76,13 +76,21 @@ export function serveStatic(app: Express) {
     );
   }
 
+  // Serve static files with aggressive caching
   app.use(express.static(distPath, {
-    maxAge: '1d',
-    immutable: true
+    maxAge: '30d',
+    immutable: true,
+    etag: true,
+    lastModified: true
   }));
 
-  // fall through to index.html if the file doesn't exist
-  app.use("*", (_req, res) => {
-    res.sendFile(path.resolve(distPath, "index.html"));
+  // Serve index.html for client-side routing
+  app.get("*", (req, res) => {
+    if (req.path.startsWith('/api')) return;
+    res.sendFile(path.resolve(distPath, "index.html"), {
+      maxAge: '0',
+      etag: true,
+      lastModified: true
+    });
   });
 }
