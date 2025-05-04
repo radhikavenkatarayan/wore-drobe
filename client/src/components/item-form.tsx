@@ -23,6 +23,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useQuery } from "@tanstack/react-query";
 import { Category } from "@shared/schema";
+import { useEffect, useState } from "react";
+import { getCurrencySettings } from "@/lib/utils";
 
 interface ItemFormProps {
   onSubmit: (data: ItemCreate) => void;
@@ -46,6 +48,15 @@ export function ItemForm({
     isFavorite: false
   }
 }: ItemFormProps) {
+  const [currencySymbol, setCurrencySymbol] = useState('$');
+  
+  // Fetch currency settings
+  useEffect(() => {
+    getCurrencySettings().then(settings => {
+      setCurrencySymbol(settings.symbol);
+    });
+  }, []);
+  
   const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
     queryKey: ['/api/categories']
   });
@@ -141,7 +152,7 @@ export function ItemForm({
                     <FormControl>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <span className="text-gray-500">$</span>
+                          <span className="text-gray-500">{currencySymbol}</span>
                         </div>
                         <Input 
                           type="number" 

@@ -19,11 +19,15 @@ export default function EditItem() {
   // Fetch item details to pre-populate form
   const { data: item, isLoading, isError } = useQuery({
     queryKey: [`/api/items/${params.id}`],
-    onError: () => {
-      setError("Failed to load item details");
-    },
     enabled: !!params.id,
   });
+  
+  // Set error if query failed
+  useEffect(() => {
+    if (isError) {
+      setError("Failed to load item details");
+    }
+  }, [isError]);
   
   // Update item mutation
   const updateMutation = useMutation({
@@ -64,15 +68,18 @@ export default function EditItem() {
   const getDefaultValues = () => {
     if (!item) return undefined;
     
+    // Cast item to specific type to access properties safely
+    const itemData = item as any;
+    
     return {
-      name: item.name,
-      categoryId: item.categoryId,
-      color: item.color || "",
-      brand: item.brand || "",
-      cost: item.cost !== null ? parseFloat(item.cost as string) : undefined,
-      purchaseDate: item.purchaseDate ? new Date(item.purchaseDate).toISOString().split('T')[0] : undefined,
-      notes: item.notes || "",
-      isFavorite: item.isFavorite || false
+      name: itemData.name,
+      categoryId: itemData.categoryId,
+      color: itemData.color || "",
+      brand: itemData.brand || "",
+      cost: itemData.cost !== null ? parseFloat(itemData.cost as string) : undefined,
+      purchaseDate: itemData.purchaseDate ? new Date(itemData.purchaseDate).toISOString().split('T')[0] : undefined,
+      notes: itemData.notes || "",
+      isFavorite: itemData.isFavorite || false
     };
   };
   
