@@ -46,12 +46,18 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
       return await apiRequest('POST', `/api/wear/${item.id}`);
     },
     onSuccess: () => {
-      // Invalidate queries to refresh data
+      // Invalidate all relevant queries
       queryClient.invalidateQueries({ queryKey: ['/api/wears'] });
       queryClient.invalidateQueries({ queryKey: ['/api/wears', { itemId: item.id }] });
       queryClient.invalidateQueries({ queryKey: ['/api/analytics/dashboard-stats'] });
       queryClient.invalidateQueries({ queryKey: ['/api/analytics/recently-worn'] });
       queryClient.invalidateQueries({ queryKey: ['/api/analytics/least-worn'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/monthly-trends'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/category-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/not-worn'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/wardrobe-value'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/most-worn'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/items/${item.id}`] });
       
       toast({
         title: "Wear logged",
@@ -248,11 +254,15 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
             >
               Edit
             </Button>
+          </div>
+          
+          <div className="flex justify-end mt-3">
             <Button 
               size="sm" 
               onClick={onLogWear}
+              className="w-full bg-blue-600 hover:bg-blue-700"
             >
-              Log Wear
+              Log Detailed Wear
             </Button>
           </div>
         </div>

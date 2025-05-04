@@ -47,18 +47,30 @@ export default function LogWear() {
   const logWearMutation = useMutation({
     mutationFn: async (data: WearCreate) => {
       const response = await apiRequest('POST', '/api/wears', data);
-      return response.json();
+      return { response, formData: data };
     },
-    onSuccess: () => {
+    onSuccess: (result, variables) => {
+      // variables contains the original data passed to the mutation
       toast({
         title: "Wear logged",
         description: "Your wear has been logged successfully.",
       });
+      // Invalidate all relevant queries
       queryClient.invalidateQueries({ queryKey: ['/api/wears'] });
       queryClient.invalidateQueries({ queryKey: ['/api/analytics/dashboard-stats'] });
       queryClient.invalidateQueries({ queryKey: ['/api/analytics/recently-worn'] });
       queryClient.invalidateQueries({ queryKey: ['/api/analytics/least-worn'] });
       queryClient.invalidateQueries({ queryKey: ['/api/analytics/monthly-trends'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/category-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/not-worn'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/wardrobe-value'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/most-worn'] });
+      
+      // Also invalidate the specific item that we logged a wear for
+      if (variables && variables.itemId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/items/${variables.itemId}`] });
+        queryClient.invalidateQueries({ queryKey: ['/api/wears', { itemId: variables.itemId }] });
+      }
       setLocation("/");
     },
     onError: (error) => {
