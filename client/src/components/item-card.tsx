@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { Link } from "wouter";
 
 interface ItemCardProps {
   item: Item;
@@ -113,19 +114,25 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
     <Card className={`overflow-hidden ${statusClass}`}>
       <CardContent className="p-6">
         <div className="flex justify-between items-start mb-2">
-          <h3 
-            className="text-lg font-medium text-gray-800 cursor-pointer hover:text-primary hover:underline"
-            onClick={() => window.location.href = `/items/${item.id}`}
-          >
-            {item.name}
-          </h3>
-          {item.isFavorite && (
-            <span className="text-amber-500">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-              </svg>
-            </span>
-          )}
+          <div className="flex flex-col">
+            <Link href={`/items/${item.id}`} className="text-lg font-medium text-gray-800 cursor-pointer hover:text-primary hover:underline">
+              {item.name}
+            </Link>
+          </div>
+          <div className="flex items-start gap-2">
+            {wearCount > 0 && item.cost && !wearsLoading && (
+              <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                {currencySymbol}{(parseFloat(item.cost as any) / wearCount).toFixed(0)}/wear
+              </Badge>
+            )}
+            {item.isFavorite && (
+              <span className="text-amber-500">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                </svg>
+              </span>
+            )}
+          </div>
         </div>
         
         <div className="space-y-2 mb-4">
@@ -216,17 +223,18 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
           </Button>
           
           <div className="flex space-x-2">
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={() => window.location.href = `/items/${item.id}`}
-              className="text-gray-600 hover:text-gray-700 hover:bg-gray-50"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Details
-            </Button>
+            <Link href={`/items/${item.id}`}>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="text-gray-600 hover:text-gray-700 hover:bg-gray-50"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Details
+              </Button>
+            </Link>
             <Button 
               variant="outline" 
               size="sm" 
