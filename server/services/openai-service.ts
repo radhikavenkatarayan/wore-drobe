@@ -61,7 +61,7 @@ export async function getSustainableAlternatives(
 
     const parsedContent = JSON.parse(content);
     return parsedContent.alternatives || [];
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error getting sustainable alternatives:', error);
     throw new Error(`Failed to get sustainable alternatives: ${error.message}`);
   }
@@ -84,7 +84,7 @@ function buildSustainableAlternativesPrompt(
   const itemDetails = [];
   itemDetails.push(`Item Name: ${item.name}`);
   itemDetails.push(`Category: ${category.name}`);
-  if (item.material) itemDetails.push(`Material: ${item.material}`);
+  if (item.materialType) itemDetails.push(`Material: ${item.materialType}`);
   if (item.brand) itemDetails.push(`Brand: ${item.brand}`);
   if (item.color) itemDetails.push(`Color: ${item.color}`);
   if (item.cost) itemDetails.push(`Cost: ${item.cost}`);
@@ -177,7 +177,7 @@ export async function getSustainabilityAnalysis(
       improvementAreas: parsedContent.improvementAreas || [],
       recommendations: parsedContent.recommendations || []
     };
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error getting sustainability analysis:', error);
     throw new Error(`Failed to get sustainability analysis: ${error.message}`);
   }
@@ -197,8 +197,8 @@ function buildSustainabilityAnalysisPrompt(
   
   // Count occurrences of materials, acquisition types, and categories
   items.forEach(item => {
-    if (item.material) {
-      materialCounts[item.material] = (materialCounts[item.material] || 0) + 1;
+    if (item.materialType) {
+      materialCounts[item.materialType] = (materialCounts[item.materialType] || 0) + 1;
     }
     if (item.acquisitionType) {
       acquisitionCounts[item.acquisitionType] = (acquisitionCounts[item.acquisitionType] || 0) + 1;

@@ -23,6 +23,7 @@ import { Item, Category, Wear, Settings } from "@shared/schema";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Trash2, Edit, Tag } from "lucide-react";
 import SustainabilityCard from "@/components/sustainability-card";
+import SustainableAlternatives from "@/components/sustainable-alternatives";
 
 type ItemWithDetails = Item & {
   category: Category;

@@ -472,6 +472,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(500).json({ message: "Failed to update settings" });
     }
   });
+
+  // Sustainable Alternatives Routes
+  app.get(`${apiPrefix}/sustainable-alternatives/:itemId`, async (req, res) => {
+    try {
+      const itemId = parseInt(req.params.itemId);
+      if (isNaN(itemId)) {
+        return res.status(400).json({ message: "Invalid item ID" });
+      }
+      
+      // Get the item and its category
+      const item = await storage.getItemById(itemId);
+      if (!item) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+      
+      // Extract user preferences from query params if available
+      const userPreferences = {
+        priceRange: req.query.priceRange as string,
+        preferredMaterials: req.query.preferredMaterials ? (req.query.preferredMaterials as string).split(',') : undefined,
+        preferredBrands: req.query.preferredBrands ? (req.query.preferredBrands as string).split(',') : undefined,
+        style: req.query.style as string
+      };
+      
+      // Get sustainable alternatives
+      const alternatives = await getSustainableAlternatives(item, item.category, userPreferences);
+      
+      return res.json(alternatives);
+    } catch (error) {
+      console.error("Error getting sustainable alternatives:", error);
+      return res.status(500).json({ message: "Failed to get sustainable alternatives", error: error.message });
+    }
+  });
+
+  // Sustainability Analysis Route
+  app.get(`${apiPrefix}/sustainability-analysis`, async (req, res) => {
+    try {
+      // Get all items with categories
+      const items = await storage.getAllItems();
+      
+      // Get wear counts for each item
+      const wearCounts: { [itemId: number]: number } = {};
+      
+      for (const item of items) {
+        const wears = await storage.getWearsByItem(item.id);
+        wearCounts[item.id] = wears.length;
+      }
+      
+      // Get sustainability analysis
+      const analysis = await getSustainabilityAnalysis(items, wearCounts);
+      
+      return res.json(analysis);
+    } catch (error) {
+      console.error("Error getting sustainability analysis:", error);
+      return res.status(500).json({ message: "Failed to get sustainability analysis", error: error.message });
+    }
+  });
   
   const httpServer = createServer(app);
   return httpServer;
