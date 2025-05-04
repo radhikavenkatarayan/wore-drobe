@@ -499,7 +499,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const alternatives = await getSustainableAlternatives(item, item.category, userPreferences);
       
       return res.json(alternatives);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error getting sustainable alternatives:", error);
       return res.status(500).json({ message: "Failed to get sustainable alternatives", error: error.message });
     }
@@ -523,7 +523,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const analysis = await getSustainabilityAnalysis(items, wearCounts);
       
       return res.json(analysis);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error getting sustainability analysis:", error);
       return res.status(500).json({ message: "Failed to get sustainability analysis", error: error.message });
     }

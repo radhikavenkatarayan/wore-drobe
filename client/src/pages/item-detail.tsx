@@ -218,6 +218,7 @@ export default function ItemDetail() {
               <TabsTrigger value="history">Wear History</TabsTrigger>
               <TabsTrigger value="calendar">Calendar View</TabsTrigger>
               <TabsTrigger value="sustainability">Sustainability</TabsTrigger>
+              <TabsTrigger value="alternatives">Alternatives</TabsTrigger>
             </TabsList>
             
             <TabsContent value="details">
@@ -395,6 +396,30 @@ export default function ItemDetail() {
                 currencySymbol={currencySymbol}
                 isLoading={itemLoading || wearsLoading}
               />
+            </TabsContent>
+            
+            <TabsContent value="alternatives">
+              {item ? (
+                <SustainableAlternatives 
+                  item={item} 
+                  currencySymbol={currencySymbol}
+                />
+              ) : (
+                <div className="p-8 text-center">
+                  <Skeleton className="h-12 w-12 mx-auto rounded-full mb-4" />
+                  <Skeleton className="h-6 w-1/3 mx-auto mb-2" />
+                  <Skeleton className="h-4 w-1/2 mx-auto mb-6" />
+                  <div className="space-y-6">
+                    {[...Array(2)].map((_, i) => (
+                      <div key={i} className="border rounded-lg p-4 space-y-3">
+                        <Skeleton className="h-5 w-1/3" />
+                        <Skeleton className="h-4 w-1/4" />
+                        <Skeleton className="h-20 w-full" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </TabsContent>
           </Tabs>
         </CardContent>

@@ -27,6 +27,7 @@ interface SustainableAlternative {
 interface SustainableAlternativesProps {
   item: Item & { category: Category };
   currencySymbol?: string;
+  activeTab?: string;
 }
 
 export default function SustainableAlternatives({ item, currencySymbol = '$' }: SustainableAlternativesProps) {
@@ -36,7 +37,7 @@ export default function SustainableAlternatives({ item, currencySymbol = '$' }: 
 
   const { data: alternatives, isLoading, isError, error, refetch } = useQuery<SustainableAlternative[]>({
     queryKey: [`/api/sustainable-alternatives/${item.id}`, { priceRange, preferredMaterials, style }],
-    enabled: !!item.id,
+    enabled: !!item.id && activeTab === 'alternatives',
   });
 
   const handleFormSubmit = (e: React.FormEvent) => {
