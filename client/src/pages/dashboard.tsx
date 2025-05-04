@@ -4,6 +4,7 @@ import { useState } from "react";
 import StatCard from "@/components/stat-card";
 import ChartCard from "@/components/chart-card";
 import ItemListCard from "@/components/item-list-card";
+import SwitchableChart from "@/components/switchable-chart";
 import { DashboardStats, CategoryStats, WearSummary, RecentlyWornItem, LeastWornItem, MostWornItem, NotWornItem } from "@/lib/types";
 import { Settings } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

@@ -39,6 +39,14 @@ export default function ItemDetail() {
   const [activeTab, setActiveTab] = useState("details");
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   
+  // Fetch currency settings directly with react-query
+  const { data: settings } = useQuery<Settings>({
+    queryKey: ['/api/settings']
+  });
+  
+  // Get currency symbol from settings
+  const currencySymbol = settings?.currencySymbol || '$';
+  
   // Fetch item details
   const { data: item, isLoading: itemLoading, error } = useQuery<ItemWithDetails>({
     queryKey: ["/api/items", itemId],
@@ -99,7 +107,7 @@ export default function ItemDetail() {
       if (item.cost && wears.length > 0) {
         const cost = parseFloat(item.cost?.toString() || "0");
         const cpw = cost / wears.length;
-        setCostPerWear(formatCurrency(cpw));
+        setCostPerWear(formatCurrency(cpw, currencySymbol));
       } else {
         setCostPerWear(null);
       }
@@ -259,7 +267,7 @@ export default function ItemDetail() {
                           {item?.cost && (
                             <div className="bg-white p-3 rounded-md">
                               <h4 className="text-xs text-gray-500">Cost</h4>
-                              <p className="font-medium">{formatCurrency(item.cost)}</p>
+                              <p className="font-medium">{formatCurrency(item.cost, currencySymbol)}</p>
                             </div>
                           )}
                           
