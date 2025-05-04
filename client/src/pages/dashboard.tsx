@@ -1,25 +1,26 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import StatCard from "@/components/stat-card";
 import ChartCard from "@/components/chart-card";
 import ItemListCard from "@/components/item-list-card";
 import { DashboardStats, CategoryStats, WearSummary, RecentlyWornItem, LeastWornItem, MostWornItem, NotWornItem } from "@/lib/types";
+import { Settings } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { formatCurrency, formatDate, formatDateRelative, getCurrencySettings } from "@/lib/utils";
+import { formatCurrency, formatDate, formatDateRelative } from "@/lib/utils";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
-  const [currencySymbol, setCurrencySymbol] = useState('$');
   
-  // Fetch currency settings
-  useEffect(() => {
-    getCurrencySettings().then(settings => {
-      setCurrencySymbol(settings.symbol);
-    });
-  }, []);
+  // Fetch currency settings directly with react-query
+  const { data: settings } = useQuery<Settings>({
+    queryKey: ['/api/settings']
+  });
+  
+  // Get currency symbol from settings
+  const currencySymbol = settings?.currencySymbol || '$';
   
   // Fetch dashboard stats
   const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({
@@ -96,8 +97,8 @@ export default function Dashboard() {
         
         <StatCard
           title="Avg. Cost Per Wear"
-          value={stats?.avgCostPerWear || "$0.00"}
-          change={`${parseFloat(stats?.avgCostPerWearChange || "0") < 0 ? "" : "+"}$${stats?.avgCostPerWearChange || "0.00"} from last month`}
+          value={stats?.avgCostPerWear ? (stats.avgCostPerWear.startsWith('$') ? currencySymbol + stats.avgCostPerWear.substring(1) : currencySymbol + stats.avgCostPerWear) : currencySymbol + "0.00"}
+          change={`${parseFloat(stats?.avgCostPerWearChange || "0") < 0 ? "" : "+"}${currencySymbol}${stats?.avgCostPerWearChange || "0.00"} from last month`}
           icon={
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -227,7 +228,7 @@ export default function Dashboard() {
                     <div className="mt-4">
                       <Button 
                         size="sm" 
-                        onClick={() => setLocation(`/items/${stats.mostWornItem.item.id}`)}
+                        onClick={() => stats.mostWornItem && setLocation(`/items/${stats.mostWornItem.item.id}`)}
                       >
                         View Details ✨
                       </Button>

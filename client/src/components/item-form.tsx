@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Item, ItemCreate, itemCreateSchema } from "@shared/schema";
+import { Item, ItemCreate, itemCreateSchema, Settings } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
