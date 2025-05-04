@@ -398,6 +398,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Settings Routes
+  app.get(`${apiPrefix}/settings`, async (req, res) => {
+    try {
+      const settings = await storage.getSettings();
+      return res.json(settings);
+    } catch (error) {
+      console.error("Error fetching settings:", error);
+      return res.status(500).json({ message: "Failed to fetch settings" });
+    }
+  });
+  
+  app.patch(`${apiPrefix}/settings`, async (req, res) => {
+    try {
+      const { currency, currencySymbol } = req.body;
+      
+      // Validate inputs
+      if (!currency || !currencySymbol) {
+        return res.status(400).json({ message: "Currency and currencySymbol are required" });
+      }
+      
+      const updatedSettings = await storage.updateSettings({ currency, currencySymbol });
+      return res.json(updatedSettings);
+    } catch (error) {
+      console.error("Error updating settings:", error);
+      return res.status(500).json({ message: "Failed to update settings" });
+    }
+  });
+  
   const httpServer = createServer(app);
   return httpServer;
 }
