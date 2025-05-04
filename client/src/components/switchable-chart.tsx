@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import ChartCard from "@/components/chart-card";
 import { WearSummary, CategoryStats, LeastWornItem, MostWornItem } from "@/lib/types";
 import {
@@ -10,6 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/utils";
 
 type ChartViewOption = "monthly-trends" | "category-breakdown" | "cost-per-wear" | "most-worn" | "category-wear-ratio";
@@ -32,6 +34,18 @@ export default function SwitchableChart({
   isLoading
 }: SwitchableChartProps) {
   const [selectedView, setSelectedView] = useState<ChartViewOption>("cost-per-wear");
+  const [showAllCategories, setShowAllCategories] = useState(false);
+  
+  // Process categoryStats data - either show top 5 or all categories
+  const processedCategoryStats = () => {
+    if (!categoryStats || categoryStats.length === 0) return [];
+    
+    // Sort by item count (highest first)
+    const sorted = [...categoryStats].sort((a, b) => b.itemCount - a.itemCount);
+    
+    // Return top 5 or all depending on selection
+    return showAllCategories ? sorted : sorted.slice(0, 5);
+  };
   
   // Generate cost per wear chart data
   const getCostPerWearChartData = () => {
@@ -109,7 +123,17 @@ export default function SwitchableChart({
       };
     }
     
-    const ratioData = categoryStats.map(cat => {
+    // Get the categories based on filter setting
+    const filteredCategories = showAllCategories ? categoryStats : [...categoryStats]
+      .sort((a, b) => {
+        // Calculate ratios
+        const ratioA = a.itemCount > 0 ? a.wearCount / a.itemCount : 0;
+        const ratioB = b.itemCount > 0 ? b.wearCount / b.itemCount : 0;
+        return ratioB - ratioA; // Sort by ratio (highest first)
+      })
+      .slice(0, 5); // Take top 5
+    
+    const ratioData = filteredCategories.map(cat => {
       // Calculate wear-to-item ratio
       const ratio = cat.itemCount > 0 ? cat.wearCount / cat.itemCount : 0;
       return {
@@ -117,9 +141,6 @@ export default function SwitchableChart({
         ratio: parseFloat(ratio.toFixed(2)) // Round to 2 decimal places
       };
     });
-    
-    // Sort by ratio (highest first)
-    ratioData.sort((a, b) => b.ratio - a.ratio);
     
     return {
       labels: ratioData.map(item => item.category),
@@ -168,23 +189,24 @@ export default function SwitchableChart({
         );
         
       case "category-breakdown":
+        const processedCats = processedCategoryStats();
         return (
           <ChartCard 
-            title="Items & Wears by Category" 
+            title={`Items & Wears by Category ${!showAllCategories ? '(Top 5)' : ''}`} 
             type="bar"
             data={{
-              labels: categoryStats?.map(cat => cat.categoryName) || [],
+              labels: processedCats.map(cat => cat.categoryName) || [],
               datasets: [
                 {
                   label: 'Number of Items',
-                  data: categoryStats?.map(cat => cat.itemCount) || [],
+                  data: processedCats.map(cat => cat.itemCount) || [],
                   backgroundColor: 'rgba(59, 130, 246, 0.7)',
                   borderColor: 'rgba(59, 130, 246, 1)',
                   borderWidth: 1
                 },
                 {
                   label: 'Number of Wears',
-                  data: categoryStats?.map(cat => cat.wearCount) || [],
+                  data: processedCats.map(cat => cat.wearCount) || [],
                   backgroundColor: 'rgba(16, 185, 129, 0.7)',
                   borderColor: 'rgba(16, 185, 129, 1)',
                   borderWidth: 1
@@ -230,7 +252,7 @@ export default function SwitchableChart({
       case "category-wear-ratio":
         return (
           <ChartCard 
-            title="Category Utilization Ratio" 
+            title={`Category Utilization Ratio ${!showAllCategories ? '(Top 5)' : ''}`} 
             type="bar"
             data={getCategoryWearRatioData()}
             options={{
@@ -283,26 +305,40 @@ export default function SwitchableChart({
   
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex flex-col space-y-3 md:space-y-0 md:flex-row md:items-center md:justify-between mb-3">
         <h3 className="text-xl font-bold flex items-center">
           <span className="mr-2">📊</span>
           <span>Analytics Dashboard</span>
         </h3>
         
-        <Select value={selectedView} onValueChange={(value) => setSelectedView(value as ChartViewOption)}>
-          <SelectTrigger className="w-[220px] border-blue-200 hover:border-blue-300 focus:ring-blue-200">
-            <SelectValue placeholder="Select chart view" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel>Chart Visualization</SelectLabel>
-              <SelectItem value="cost-per-wear">Best & Worst Cost Per Wear</SelectItem>
-              <SelectItem value="monthly-trends">Monthly Wear Trends</SelectItem>
-              <SelectItem value="category-breakdown">Category Breakdown</SelectItem>
-              <SelectItem value="category-wear-ratio">Category Utilization Ratio</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+        <div className="flex items-center space-x-3">
+          {/* Display categories filter only for category-related charts */}
+          {(selectedView === "category-breakdown" || selectedView === "category-wear-ratio") && (
+            <div className="flex items-center justify-end space-x-2">
+              <span className="text-sm text-gray-600">{showAllCategories ? "Showing All" : "Top 5"}</span>
+              <Switch
+                checked={showAllCategories}
+                onCheckedChange={setShowAllCategories}
+                className="data-[state=checked]:bg-blue-500"
+              />
+            </div>
+          )}
+          
+          <Select value={selectedView} onValueChange={(value) => setSelectedView(value as ChartViewOption)}>
+            <SelectTrigger className="w-[220px] border-blue-200 hover:border-blue-300 focus:ring-blue-200">
+              <SelectValue placeholder="Select chart view" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectLabel>Chart Visualization</SelectLabel>
+                <SelectItem value="cost-per-wear">Best & Worst Cost Per Wear</SelectItem>
+                <SelectItem value="monthly-trends">Monthly Wear Trends</SelectItem>
+                <SelectItem value="category-breakdown">Category Breakdown</SelectItem>
+                <SelectItem value="category-wear-ratio">Category Utilization Ratio</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
       
       {renderSelectedChart()}
