@@ -49,7 +49,7 @@ export function ItemForm({
   }
 }: ItemFormProps) {
   // Fetch currency settings using react-query to automatically update
-  const { data: settings } = useQuery({
+  const { data: settings } = useQuery<Settings>({
     queryKey: ['/api/settings']
   });
   

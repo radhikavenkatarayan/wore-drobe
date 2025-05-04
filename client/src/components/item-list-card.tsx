@@ -3,6 +3,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
 import { formatCurrency, formatDateRelative } from "@/lib/utils";
 import { RecentlyWornItem, LeastWornItem } from "@/lib/types";
+import { Settings } from "@shared/schema";
+import { useQuery } from "@tanstack/react-query";
 
 interface ItemListCardProps {
   title: string;
@@ -13,6 +15,13 @@ interface ItemListCardProps {
 }
 
 export default function ItemListCard({ title, items, viewAllLink, type, isLoading = false }: ItemListCardProps) {
+  // Fetch currency settings directly with react-query
+  const { data: settings } = useQuery<Settings>({
+    queryKey: ['/api/settings']
+  });
+  
+  // Get currency symbol from settings
+  const currencySymbol = settings?.currencySymbol || '$';
   return (
     <Card>
       <CardContent className="p-6">
@@ -106,7 +115,7 @@ export default function ItemListCard({ title, items, viewAllLink, type, isLoadin
                       </div>
                       <div className="flex justify-between mt-1">
                         <p className="text-xs text-gray-500">Worn {leastItem.wearCount} {leastItem.wearCount === 1 ? 'time' : 'times'}</p>
-                        <p className="text-xs text-amber-600">{formatCurrency(leastItem.costPerWear)} per wear</p>
+                        <p className="text-xs text-amber-600">{formatCurrency(leastItem.costPerWear, currencySymbol)} per wear</p>
                       </div>
                     </div>
                   </div>
