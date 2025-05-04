@@ -3,9 +3,11 @@ import { Item } from "@shared/schema";
 import { formatCurrency, formatDate, formatDateRelative } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface ItemCardProps {
   item: Item;
@@ -15,22 +17,52 @@ interface ItemCardProps {
 }
 
 export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCardProps) {
+  const { toast } = useToast();
+  
   // Fetch category to display category name
-  const { data: category } = useQuery({
+  const { data: category } = useQuery<any>({
     queryKey: ['/api/categories', item.categoryId],
     select: (data) => data,
     enabled: !!item.categoryId
   });
   
   // Fetch wears for this item
-  const { data: wears, isLoading: wearsLoading } = useQuery({
+  const { data: wears, isLoading: wearsLoading } = useQuery<any[]>({
     queryKey: ['/api/wears', { itemId: item.id }],
     enabled: !!item.id
   });
   
+  // Quick wear mutation
+  const quickWearMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('POST', `/api/wear/${item.id}`);
+    },
+    onSuccess: () => {
+      // Invalidate queries to refresh data
+      queryClient.invalidateQueries({ queryKey: ['/api/wears'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/wears', { itemId: item.id }] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/dashboard-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/recently-worn'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/least-worn'] });
+      
+      toast({
+        title: "Wear logged",
+        description: `You've logged a wear for ${item.name}.`,
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to log wear. Please try again.",
+        variant: "destructive",
+      });
+      console.error("Error logging wear:", error);
+    }
+  });
+  
   // Calculate wear count and last worn date
-  const wearCount = wears?.length || 0;
-  const lastWorn = wears?.length > 0 ? wears[0].date : null;
+  const wearCount = wears && Array.isArray(wears) ? wears.length : 0;
+  const lastWorn = wears && Array.isArray(wears) && wears.length > 0 ? wears[0].date : null;
   
   // Format cost per wear
   const costPerWear = item.cost && wearCount > 0 
@@ -141,28 +173,52 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
           )}
         </div>
         
-        <div className="mt-4 flex justify-end space-x-2">
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={onDelete}
-            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+        <div className="mt-4 flex justify-between items-center">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => quickWearMutation.mutate()}
+            disabled={quickWearMutation.isPending}
+            className="text-green-600 hover:text-green-700 hover:bg-green-50 flex items-center gap-1"
           >
-            Delete
+            {quickWearMutation.isPending ? (
+              <>
+                <span className="animate-spin mr-1">⟳</span> 
+                Logging...
+              </>
+            ) : (
+              <>
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                </svg>
+                Quick Log
+              </>
+            )}
           </Button>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={onEdit}
-          >
-            Edit
-          </Button>
-          <Button 
-            size="sm" 
-            onClick={onLogWear}
-          >
-            Log Wear
-          </Button>
+          
+          <div className="flex space-x-2">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={onDelete}
+              className="text-red-600 hover:text-red-700 hover:bg-red-50"
+            >
+              Delete
+            </Button>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={onEdit}
+            >
+              Edit
+            </Button>
+            <Button 
+              size="sm" 
+              onClick={onLogWear}
+            >
+              Log Wear
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>

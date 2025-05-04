@@ -215,6 +215,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(500).json({ message: "Failed to log wear" });
     }
   });
+
+  // Quick Wear Route - Logs a wear for an item with the current date
+  app.post(`${apiPrefix}/wear/:itemId`, async (req, res) => {
+    try {
+      const itemId = parseInt(req.params.itemId);
+      
+      if (isNaN(itemId)) {
+        return res.status(400).json({ message: "Invalid item ID" });
+      }
+      
+      // Check if the item exists
+      const item = await storage.getItemById(itemId);
+      if (!item) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+      
+      // Create wear data with current date
+      const wearData = {
+        itemId,
+        date: new Date(),
+        notes: "Quick logged"
+      };
+      
+      const newWear = await storage.logWear(wearData);
+      return res.status(201).json(newWear);
+    } catch (error) {
+      console.error("Error quick logging wear:", error);
+      return res.status(500).json({ message: "Failed to log wear" });
+    }
+  });
   
   // Analytics Routes
   app.get(`${apiPrefix}/analytics/recently-worn`, async (req, res) => {

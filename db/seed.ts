@@ -35,9 +35,15 @@ async function seed() {
         { name: "Bottoms" },
         { name: "Outerwear" },
         { name: "Shoes" },
-        { name: "Accessories" }
+        { name: "Accessories" },
+        { name: "Sarees" },
+        { name: "Nightwear" },
+        { name: "Salwar Kurta" },   // instead of Ethnicwear
+        { name: "Activewear" },
+        { name: "Loungewear" },
+        { name: "Dress" },          // instead of Formals
+        { name: "Skirt" }           // instead of Partywear
       ];
-      
       // Insert categories
       await db.insert(schema.categories).values(categoryData);
       console.log("Categories seeded successfully!");
