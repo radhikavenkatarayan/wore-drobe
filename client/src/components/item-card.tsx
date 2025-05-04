@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Item } from "@shared/schema";
-import { formatCurrency, formatDate, formatDateRelative } from "@/lib/utils";
+import { formatCurrency, formatDate, formatDateRelative, getCurrencySettings } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -18,6 +18,14 @@ interface ItemCardProps {
 
 export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCardProps) {
   const { toast } = useToast();
+  const [currencySymbol, setCurrencySymbol] = useState('$');
+  
+  // Fetch currency settings
+  useEffect(() => {
+    getCurrencySettings().then(settings => {
+      setCurrencySymbol(settings.symbol);
+    });
+  }, []);
   
   // Fetch category to display category name
   const { data: category } = useQuery<any>({
@@ -64,10 +72,10 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
   const wearCount = wears && Array.isArray(wears) ? wears.length : 0;
   const lastWorn = wears && Array.isArray(wears) && wears.length > 0 ? wears[0].date : null;
   
-  // Format cost per wear
+  // Format cost per wear with currency symbol from settings
   const costPerWear = item.cost && wearCount > 0 
-    ? formatCurrency(parseFloat(item.cost as any) / wearCount) 
-    : formatCurrency(item.cost);
+    ? formatCurrency(parseFloat(item.cost as any) / wearCount, currencySymbol) 
+    : formatCurrency(item.cost, currencySymbol);
   
   // Determine background color based on wear status
   let statusClass = "bg-gray-50";
@@ -137,7 +145,7 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
           {item.cost !== null && item.cost !== undefined && (
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Cost:</span>
-              <span className="font-medium">{formatCurrency(item.cost)}</span>
+              <span className="font-medium">{formatCurrency(item.cost, currencySymbol)}</span>
             </div>
           )}
           

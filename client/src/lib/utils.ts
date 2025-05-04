@@ -6,21 +6,50 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatCurrency(value: number | string | null | undefined): string {
+// Cache settings to avoid frequent API calls
+let currencyCache: { currency: string; symbol: string } | null = null;
+
+export async function getCurrencySettings(): Promise<{ currency: string; symbol: string }> {
+  if (currencyCache) {
+    return currencyCache;
+  }
+  
+  try {
+    const response = await fetch('/api/settings');
+    if (!response.ok) {
+      return { currency: 'USD', symbol: '$' };
+    }
+    
+    const settings = await response.json();
+    currencyCache = {
+      currency: settings.currency || 'USD',
+      symbol: settings.currencySymbol || '$'
+    };
+    
+    return currencyCache;
+  } catch (error) {
+    console.error('Error fetching currency settings:', error);
+    return { currency: 'USD', symbol: '$' };
+  }
+}
+
+export function formatCurrency(value: number | string | null | undefined, currencySymbol = '$'): string {
   if (value === null || value === undefined) {
-    return "$0.00";
+    return `${currencySymbol}0.00`;
   }
 
   const numericValue = typeof value === "string" ? parseFloat(value) : value;
 
   if (isNaN(numericValue)) {
-    return "$0.00";
+    return `${currencySymbol}0.00`;
   }
 
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(numericValue);
+  return `${currencySymbol}${numericValue.toFixed(2)}`;
+}
+
+export async function formatCurrencyWithSettings(value: number | string | null | undefined): Promise<string> {
+  const { symbol } = await getCurrencySettings();
+  return formatCurrency(value, symbol);
 }
 
 export function formatDate(date: string | Date | null | undefined, pattern = "MMM d, yyyy"): string {

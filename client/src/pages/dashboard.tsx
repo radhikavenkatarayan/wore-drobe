@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
+import { useState, useEffect } from "react";
 import StatCard from "@/components/stat-card";
 import ChartCard from "@/components/chart-card";
 import ItemListCard from "@/components/item-list-card";
@@ -7,10 +8,18 @@ import { DashboardStats, CategoryStats, WearSummary, RecentlyWornItem, LeastWorn
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { formatCurrency, formatDate, formatDateRelative } from "@/lib/utils";
+import { formatCurrency, formatDate, formatDateRelative, getCurrencySettings } from "@/lib/utils";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
+  const [currencySymbol, setCurrencySymbol] = useState('$');
+  
+  // Fetch currency settings
+  useEffect(() => {
+    getCurrencySettings().then(settings => {
+      setCurrencySymbol(settings.symbol);
+    });
+  }, []);
   
   // Fetch dashboard stats
   const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({
