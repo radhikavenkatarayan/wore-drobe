@@ -187,7 +187,7 @@ export default function Dashboard() {
         ) : (
           <Card className="overflow-hidden">
             <CardContent className="p-6">
-              {stats.mostWornItem && (
+              {stats.mostWornItem ? (
                 <div className="flex items-start gap-6">
                   <div className="flex items-center justify-center w-16 h-16 rounded-md bg-green-100 text-green-700 font-bold text-lg">
                     {stats.mostWornItem.wearCount}×
@@ -220,10 +220,16 @@ export default function Dashboard() {
                         size="sm" 
                         onClick={() => setLocation(`/items/${stats.mostWornItem.item.id}`)}
                       >
-                        View Details
+                        View Details ✨
                       </Button>
                     </div>
                   </div>
+                </div>
+              ) : (
+                <div className="p-6 text-center">
+                  <p className="text-gray-500">
+                    No wear records yet — start logging wears to see your most-worn item! 👜
+                  </p>
                 </div>
               )}
             </CardContent>
@@ -252,12 +258,12 @@ export default function Dashboard() {
                 />
               </svg>
               <h3 className="text-lg font-medium text-gray-900 mb-2">
-                No items need attention
+                No items need attention 👏
               </h3>
               <p className="text-gray-500">
                 {statsLoading 
-                  ? "Loading data..."
-                  : "Great job! All your items have been worn in the last 60 days."}
+                  ? "Loading your wardrobe data..."
+                  : "Amazing job! 🌟 All your items have been worn in the last 60 days."}
               </p>
             </div>
           </Card>
@@ -288,7 +294,7 @@ export default function Dashboard() {
                       className="text-xs h-8"
                       onClick={() => setLocation(`/wears?itemId=${item.item.id}`)}
                     >
-                      Log Wear
+                      Log Wear 📈
                     </Button>
                     <Button 
                       variant="ghost" 
@@ -296,7 +302,7 @@ export default function Dashboard() {
                       className="text-xs h-8"
                       onClick={() => setLocation(`/items/${item.item.id}`)}
                     >
-                      Details
+                      Details 🔍
                     </Button>
                   </div>
                 </CardContent>

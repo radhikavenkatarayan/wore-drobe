@@ -40,7 +40,11 @@ export default function ItemListCard({ title, items, viewAllLink, type, isLoadin
           </div>
         ) : items.length === 0 ? (
           <div className="p-6 text-center">
-            <p className="text-gray-500">No items to display</p>
+            <p className="text-gray-500">
+              {type === "recent" 
+                ? "No recently worn items yet — time to break in that closet! 🥺" 
+                : "Great job! No rarely-worn items to show. 🎉"}
+            </p>
           </div>
         ) : (
           <div className="space-y-3">
