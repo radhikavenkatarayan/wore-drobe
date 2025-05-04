@@ -1,11 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import StatCard from "@/components/stat-card";
 import ChartCard from "@/components/chart-card";
 import ItemListCard from "@/components/item-list-card";
-import { DashboardStats, CategoryStats, WearSummary, RecentlyWornItem, LeastWornItem } from "@/lib/types";
+import { DashboardStats, CategoryStats, WearSummary, RecentlyWornItem, LeastWornItem, MostWornItem, NotWornItem } from "@/lib/types";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { formatCurrency, formatDate, formatDateRelative } from "@/lib/utils";
 
 export default function Dashboard() {
+  const [, setLocation] = useLocation();
+  
   // Fetch dashboard stats
   const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({
     queryKey: ['/api/analytics/dashboard-stats']

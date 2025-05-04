@@ -1,5 +1,20 @@
 import { Item, Category, Wear } from "@shared/schema";
 
+export interface MostWornItem {
+  item: Item;
+  category: Category;
+  wearCount: number;
+  lastWorn: string;
+  costPerWear: number;
+}
+
+export interface NotWornItem {
+  item: Item;
+  category: Category;
+  lastWorn: string | null;
+  daysSinceLastWorn: number;
+}
+
 export interface DashboardStats {
   totalItems: number;
   totalItemsChange: string;
@@ -9,6 +24,8 @@ export interface DashboardStats {
   wearsThisMonthChange: string;
   avgCostPerWear: string;
   avgCostPerWearChange: string;
+  mostWornItem: MostWornItem | null;
+  notWornItems: NotWornItem[];
 }
 
 export interface CategoryStats {
