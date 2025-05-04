@@ -7,6 +7,7 @@ import { Sidebar } from "@/components/ui/sidebar";
 import Dashboard from "@/pages/dashboard";
 import Items from "@/pages/items";
 import AddItem from "@/pages/add-item";
+import EditItem from "@/pages/edit-item";
 import LogWear from "@/pages/log-wear";
 import Analytics from "@/pages/analytics";
 import ItemQRCode from "@/pages/item-qr-code";
@@ -41,6 +42,7 @@ function Router() {
           <Route path="/" component={Dashboard} />
           <Route path="/items" component={Items} />
           <Route path="/add" component={AddItem} />
+          <Route path="/items/:id/edit" component={EditItem} />
           <Route path="/wears" component={LogWear} />
           <Route path="/analytics" component={Analytics} />
           <Route path="/settings" component={SettingsPage} />
