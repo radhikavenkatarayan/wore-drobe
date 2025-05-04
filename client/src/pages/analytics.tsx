@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import ChartCard from "@/components/chart-card";
+import SwitchableChart from "@/components/switchable-chart";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -12,6 +13,7 @@ import {
 } from "@/components/ui/table";
 import { formatCurrency, formatDate, formatDateRelative, getWearStatus } from "@/lib/utils";
 import { LeastWornItem, CategoryStats, WearSummary } from "@/lib/types";
+import { Settings } from "@shared/schema";
 
 export default function Analytics() {
   // Fetch category stats for chart
@@ -36,72 +38,13 @@ export default function Analytics() {
         <p className="text-gray-600">Insights about your wardrobe usage</p>
       </div>
       
-      {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <ChartCard 
-          title="Items & Wears by Category" 
-          type="bar"
-          data={{
-            labels: categoryStats?.map(cat => cat.categoryName) || [],
-            datasets: [
-              {
-                label: 'Number of Items',
-                data: categoryStats?.map(cat => cat.itemCount) || [],
-                backgroundColor: 'rgba(59, 130, 246, 0.7)',
-                borderColor: 'rgba(59, 130, 246, 1)',
-                borderWidth: 1
-              },
-              {
-                label: 'Number of Wears',
-                data: categoryStats?.map(cat => cat.wearCount) || [],
-                backgroundColor: 'rgba(16, 185, 129, 0.7)',
-                borderColor: 'rgba(16, 185, 129, 1)',
-                borderWidth: 1
-              }
-            ]
-          }}
-          options={{
-            scales: {
-              y: {
-                beginAtZero: true,
-                title: {
-                  display: true,
-                  text: 'Count'
-                }
-              }
-            }
-          }}
-          isLoading={categoryStatsLoading}
-        />
-        
-        <ChartCard 
-          title="Monthly Wear Trends" 
-          type="line"
-          data={{
-            labels: monthlyTrends?.map(trend => trend.date) || [],
-            datasets: [
-              {
-                label: 'Wears per Month',
-                data: monthlyTrends?.map(trend => trend.count) || [],
-                fill: false,
-                borderColor: 'rgba(59, 130, 246, 1)',
-                tension: 0.1,
-                backgroundColor: 'rgba(59, 130, 246, 0.5)'
-              }
-            ]
-          }}
-          options={{
-            scales: {
-              y: {
-                beginAtZero: true,
-                title: {
-                  display: true,
-                  text: 'Number of Wears'
-                }
-              }
-            }
-          }}
-          isLoading={trendsLoading}
+      {/* Switchable Charts */}
+      <div className="mb-8">
+        <SwitchableChart
+          monthlyTrends={monthlyTrends}
+          categoryStats={categoryStats}
+          leastWorn={leastWorn}
+          isLoading={categoryStatsLoading || trendsLoading || leastWornLoading}
         />
       </div>
       

@@ -110,72 +110,14 @@ export default function Dashboard() {
         />
       </div>
       
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <ChartCard 
-          title="Wears by Category" 
-          type="bar"
-          data={{
-            labels: categoryStats?.map(cat => cat.categoryName) || [],
-            datasets: [
-              {
-                label: 'Number of Items',
-                data: categoryStats?.map(cat => cat.itemCount) || [],
-                backgroundColor: 'rgba(59, 130, 246, 0.7)',
-                borderColor: 'rgba(59, 130, 246, 1)',
-                borderWidth: 1
-              },
-              {
-                label: 'Number of Wears',
-                data: categoryStats?.map(cat => cat.wearCount) || [],
-                backgroundColor: 'rgba(16, 185, 129, 0.7)',
-                borderColor: 'rgba(16, 185, 129, 1)',
-                borderWidth: 1
-              }
-            ]
-          }}
-          options={{
-            scales: {
-              y: {
-                beginAtZero: true,
-                title: {
-                  display: true,
-                  text: 'Count'
-                }
-              }
-            }
-          }}
-          isLoading={categoryStatsLoading}
-        />
-        
-        <ChartCard 
-          title="Monthly Wear Trends" 
-          type="line"
-          data={{
-            labels: monthlyTrends?.map(trend => trend.date) || [],
-            datasets: [
-              {
-                label: 'Wears per Month',
-                data: monthlyTrends?.map(trend => trend.count) || [],
-                fill: false,
-                borderColor: 'rgba(59, 130, 246, 1)',
-                tension: 0.1,
-                backgroundColor: 'rgba(59, 130, 246, 0.5)'
-              }
-            ]
-          }}
-          options={{
-            scales: {
-              y: {
-                beginAtZero: true,
-                title: {
-                  display: true,
-                  text: 'Number of Wears'
-                }
-              }
-            }
-          }}
-          isLoading={trendsLoading}
+      {/* Switchable Charts Row */}
+      <div className="mb-8">
+        <SwitchableChart
+          monthlyTrends={monthlyTrends}
+          categoryStats={categoryStats}
+          leastWorn={leastWorn}
+          mostWorn={stats?.mostWornItem ? [stats.mostWornItem] : []}
+          isLoading={categoryStatsLoading || trendsLoading || leastWornLoading}
         />
       </div>
       

@@ -69,32 +69,36 @@ export default function SwitchableChart({
       .filter(item => item.wearCount > 0) // Only include items with wears
       .sort((a, b) => b.costPerWear - a.costPerWear)
       .slice(0, 5); // Worst 5 items
+      
+    // Create a combined dataset with all items
+    const allItems = [...bestItems, ...worstItems];
+    const labels = allItems.map(item => item.item.name);
     
+    // Separate datasets for best and worst items
     return {
-      labels: [
-        ...bestItems.map(item => item.item.name + " (Best)"),
-        ...worstItems.map(item => item.item.name + " (Worst)")
-      ],
-      datasets: [{
-        label: 'Cost per Wear',
-        data: [
-          ...bestItems.map(item => item.costPerWear),
-          ...worstItems.map(item => item.costPerWear)
-        ],
-        backgroundColor: [
-          // Green shades for best items
-          ...bestItems.map(() => 'rgba(34, 197, 94, 0.7)'),
-          // Red shades for worst items
-          ...worstItems.map(() => 'rgba(239, 68, 68, 0.7)')
-        ],
-        borderColor: [
-          // Green borders for best items
-          ...bestItems.map(() => 'rgba(34, 197, 94, 1)'),
-          // Red borders for worst items
-          ...worstItems.map(() => 'rgba(239, 68, 68, 1)')
-        ],
-        borderWidth: 1
-      }]
+      labels: labels,
+      datasets: [
+        {
+          label: 'Best Cost Per Wear',
+          data: labels.map(label => {
+            const bestItem = bestItems.find(item => item.item.name === label);
+            return bestItem ? bestItem.costPerWear : 0;
+          }),
+          backgroundColor: 'rgba(34, 197, 94, 0.7)', // Green for best
+          borderColor: 'rgba(34, 197, 94, 1)',
+          borderWidth: 1
+        },
+        {
+          label: 'Worst Cost Per Wear',
+          data: labels.map(label => {
+            const worstItem = worstItems.find(item => item.item.name === label);
+            return worstItem ? worstItem.costPerWear : 0;
+          }),
+          backgroundColor: 'rgba(239, 68, 68, 0.7)', // Red for worst
+          borderColor: 'rgba(239, 68, 68, 1)',
+          borderWidth: 1
+        }
+      ]
     };
   };
   
