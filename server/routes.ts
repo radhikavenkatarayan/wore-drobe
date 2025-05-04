@@ -202,9 +202,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const cost = validatedData.cost !== null && validatedData.cost !== undefined
         ? validatedData.cost.toString()
         : validatedData.cost;
-        
+      
+      // Remove estimatedWears from itemData as it's not in the database schema
+      const { estimatedWears: _, ...itemDataWithoutEstimatedWears } = validatedData;
+      
       const itemData = {
-        ...validatedData,
+        ...itemDataWithoutEstimatedWears,
         cost,
         purchaseDate
       };

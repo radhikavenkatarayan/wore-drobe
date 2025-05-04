@@ -46,6 +46,8 @@ export function ItemForm({
     purchaseDate: new Date().toISOString().split('T')[0],
     notes: "",
     isFavorite: false,
+    materialType: undefined,
+    acquisitionType: "new",
     estimatedWears: 0
   }
 }: ItemFormProps) {
@@ -191,6 +193,74 @@ export function ItemForm({
                 )}
               />
               
+              <FormField
+                control={form.control}
+                name="materialType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Material</FormLabel>
+                    <Select 
+                      onValueChange={field.onChange}
+                      value={field.value || undefined}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a material" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="cotton">Cotton</SelectItem>
+                        <SelectItem value="polyester">Polyester</SelectItem>
+                        <SelectItem value="wool">Wool</SelectItem>
+                        <SelectItem value="silk">Silk</SelectItem>
+                        <SelectItem value="linen">Linen</SelectItem>
+                        <SelectItem value="denim">Denim</SelectItem>
+                        <SelectItem value="leather">Leather</SelectItem>
+                        <SelectItem value="synthetic">Synthetic</SelectItem>
+                        <SelectItem value="blend">Blend</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Used for carbon footprint calculation
+                    </p>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="acquisitionType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Acquisition Type</FormLabel>
+                    <Select 
+                      onValueChange={field.onChange}
+                      value={field.value || "new"}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="How did you acquire this item?" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="new">New</SelectItem>
+                        <SelectItem value="secondhand">Secondhand</SelectItem>
+                        <SelectItem value="rented">Rented</SelectItem>
+                        <SelectItem value="upcycled">Upcycled</SelectItem>
+                        <SelectItem value="handmade">Handmade</SelectItem>
+                        <SelectItem value="gifted">Gifted</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Sustainable options (secondhand, upcycled) have lower carbon footprint
+                    </p>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
               <FormField
                 control={form.control}
                 name="estimatedWears"

@@ -10,6 +10,30 @@ export const categories = pgTable("categories", {
   createdAt: timestamp("created_at").defaultNow().notNull()
 });
 
+// Material types enum
+export const materialEnum = pgEnum('material_type', [
+  'cotton',
+  'polyester',
+  'wool',
+  'silk',
+  'linen',
+  'denim',
+  'leather',
+  'synthetic',
+  'blend',
+  'other'
+]);
+
+// Acquisition type enum
+export const acquisitionEnum = pgEnum('acquisition_type', [
+  'new',
+  'secondhand', 
+  'rented',
+  'upcycled',
+  'handmade',
+  'gifted'
+]);
+
 // Clothing items
 export const items = pgTable("items", {
   id: serial("id").primaryKey(),
@@ -21,6 +45,8 @@ export const items = pgTable("items", {
   purchaseDate: timestamp("purchase_date"),
   notes: text("notes"),
   isFavorite: boolean("is_favorite").default(false),
+  materialType: materialEnum("material_type"),
+  acquisitionType: acquisitionEnum("acquisition_type").default('new'),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -78,6 +104,26 @@ export const itemCreateSchema = z.object({
   purchaseDate: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
   isFavorite: z.boolean().default(false),
+  materialType: z.enum([
+    'cotton',
+    'polyester',
+    'wool',
+    'silk',
+    'linen',
+    'denim',
+    'leather',
+    'synthetic',
+    'blend',
+    'other'
+  ]).optional().nullable(),
+  acquisitionType: z.enum([
+    'new',
+    'secondhand',
+    'rented',
+    'upcycled',
+    'handmade',
+    'gifted'
+  ]).default('new'),
   estimatedWears: z.coerce.number().nonnegative("Estimated wears must be a positive number").default(0)
 });
 

@@ -22,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Item, Category, Wear, Settings } from "@shared/schema";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Trash2, Edit, Tag } from "lucide-react";
+import SustainabilityCard from "@/components/sustainability-card";
 
 type ItemWithDetails = Item & {
   category: Category;
@@ -215,6 +216,7 @@ export default function ItemDetail() {
               <TabsTrigger value="details">Item Details</TabsTrigger>
               <TabsTrigger value="history">Wear History</TabsTrigger>
               <TabsTrigger value="calendar">Calendar View</TabsTrigger>
+              <TabsTrigger value="sustainability">Sustainability</TabsTrigger>
             </TabsList>
             
             <TabsContent value="details">
