@@ -22,9 +22,9 @@ export default function ItemQRCode() {
   // Generate QR code for quick wear endpoint
   useEffect(() => {
     if (itemId) {
-      // Generate a full URL to the quick wear endpoint
+      // Generate a full URL to the wear page with the itemId
       const baseUrl = window.location.origin;
-      const url = `${baseUrl}/api/wear/${itemId}`;
+      const url = `${baseUrl}/wear?id=${itemId}`;
       setQrValue(url);
     }
   }, [itemId]);

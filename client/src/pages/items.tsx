@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency, formatDate, formatDateRelative } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import ItemCard from "@/components/item-card";
+import { GenerateQRDialog } from "@/components/generate-qr-dialog";
 
 export default function Items() {
   const [, setLocation] = useLocation();
@@ -31,6 +32,10 @@ export default function Items() {
   const [categoryFilter, setCategoryFilter] = useState<string>(urlCategoryId || "all");
   const [sortOption, setSortOption] = useState<string>("name-asc");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  
+  // QR code dialog state
+  const [qrDialogOpen, setQrDialogOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<{ id: number, name: string } | null>(null);
   
   // Fetch categories
   const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
@@ -67,9 +72,9 @@ export default function Items() {
           case "name-desc":
             return b.name.localeCompare(a.name);
           case "price-asc":
-            return (a.cost || 0) - (b.cost || 0);
+            return parseFloat(a.cost?.toString() || "0") - parseFloat(b.cost?.toString() || "0");
           case "price-desc":
-            return (b.cost || 0) - (a.cost || 0);
+            return parseFloat(b.cost?.toString() || "0") - parseFloat(a.cost?.toString() || "0");
           case "newest":
             return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
           case "oldest":
@@ -213,13 +218,30 @@ export default function Items() {
       ) : items && items.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {items.map((item) => (
-            <ItemCard 
-              key={item.id} 
-              item={item} 
-              onDelete={() => handleDeleteItem(item.id)} 
-              onEdit={() => setLocation(`/items/${item.id}/edit`)}
-              onLogWear={() => setLocation(`/wears?itemId=${item.id}`)}
-            />
+            <div key={item.id} className="relative">
+              <ItemCard 
+                item={item} 
+                onDelete={() => handleDeleteItem(item.id)} 
+                onEdit={() => setLocation(`/items/${item.id}/edit`)}
+                onLogWear={() => setLocation(`/wears?itemId=${item.id}`)}
+              />
+              <div className="absolute top-4 right-4">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  className="h-8 w-8 p-0 rounded-full bg-white bg-opacity-70 hover:bg-opacity-100 shadow-sm"
+                  onClick={() => {
+                    setSelectedItem({ id: item.id, name: item.name });
+                    setQrDialogOpen(true);
+                  }}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M3 4a1 1 0 011-1h3a1 1 0 011 1v3a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm2 2V5h1v1H5zM3 13a1 1 0 011-1h3a1 1 0 011 1v3a1 1 0 01-1 1H4a1 1 0 01-1-1v-3zm2 2v-1h1v1H5zM13 3a1 1 0 00-1 1v3a1 1 0 001 1h3a1 1 0 001-1V4a1 1 0 00-1-1h-3zm1 2v1h1V5h-1z" clipRule="evenodd" />
+                    <path d="M11 4a1 1 0 10-2 0v1a1 1 0 002 0V4zM10 7a1 1 0 011 1v1h2a1 1 0 110 2h-3a1 1 0 01-1-1V8a1 1 0 011-1zM16 9a1 1 0 100 2 1 1 0 000-2zM9 13a1 1 0 011-1h1a1 1 0 110 2v2a1 1 0 11-2 0v-3zM7 11a1 1 0 100-2H4a1 1 0 100 2h3zM17 13a1 1 0 01-1 1h-2a1 1 0 110-2h2a1 1 0 011 1zM16 17a1 1 0 100-2h-3a1 1 0 100 2h3z" />
+                  </svg>
+                </Button>
+              </div>
+            </div>
           ))}
         </div>
       ) : (
@@ -252,6 +274,16 @@ export default function Items() {
             </Button>
           </div>
         </Card>
+      )}
+      
+      {/* QR Code Dialog */}
+      {selectedItem && (
+        <GenerateQRDialog
+          isOpen={qrDialogOpen}
+          onClose={() => setQrDialogOpen(false)}
+          itemId={selectedItem.id}
+          itemName={selectedItem.name}
+        />
       )}
     </div>
   );
