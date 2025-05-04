@@ -45,7 +45,8 @@ export function ItemForm({
     cost: undefined,
     purchaseDate: new Date().toISOString().split('T')[0],
     notes: "",
-    isFavorite: false
+    isFavorite: false,
+    estimatedWears: 0
   }
 }: ItemFormProps) {
   // Fetch currency settings using react-query to automatically update
@@ -185,6 +186,34 @@ export function ItemForm({
                         value={field.value || ""} 
                       />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="estimatedWears"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Estimated Previous Wears</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        min="0"
+                        step="1"
+                        placeholder="0"
+                        {...field}
+                        value={field.value === 0 ? "0" : field.value.toString()}
+                        onChange={(e) => {
+                          const value = e.target.value === "" ? 0 : parseInt(e.target.value);
+                          field.onChange(value);
+                        }}
+                      />
+                    </FormControl>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Estimate how many times you've already worn this item before adding it to the app
+                    </p>
                     <FormMessage />
                   </FormItem>
                 )}

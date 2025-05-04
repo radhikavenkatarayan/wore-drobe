@@ -123,13 +123,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ? validatedData.cost.toString()
         : validatedData.cost;
         
+      // Extract estimated wears before removing it from item data
+      const estimatedWears = validatedData.estimatedWears || 0;
+      
+      // Remove estimatedWears from itemData as it's not in the database schema
+      const { estimatedWears: _, ...itemDataWithoutEstimatedWears } = validatedData;
+      
       const itemData = {
-        ...validatedData,
+        ...itemDataWithoutEstimatedWears,
         cost,
         purchaseDate
       };
       
+      // Create the new item
       const newItem = await storage.createItem(itemData);
+      
+      // If there are estimated wears, create that many wear records
+      if (estimatedWears > 0) {
+        // Create wear entries spread over the past
+        const today = new Date();
+        const pastWears = [];
+        
+        // Generate wear dates spread over the past 6 months
+        for (let i = 0; i < estimatedWears; i++) {
+          // Distribute wears across past 6 months (180 days)
+          // More recent wears are more likely
+          const daysAgo = Math.floor(Math.random() * 180);
+          const wearDate = new Date(today);
+          wearDate.setDate(today.getDate() - daysAgo);
+          
+          // Don't create wears in the future or before purchase date
+          if (purchaseDate && wearDate < purchaseDate) {
+            wearDate.setDate(purchaseDate.getDate() + 1);
+          }
+          
+          pastWears.push({
+            itemId: newItem.id,
+            date: wearDate,
+            notes: "Estimated previous wear"
+          });
+        }
+        
+        // Sort wears by date, oldest first
+        pastWears.sort((a, b) => a.date.getTime() - b.date.getTime());
+        
+        // Log all the wears
+        for (const wear of pastWears) {
+          await storage.logWear(wear);
+        }
+      }
+      
       return res.status(201).json(newItem);
     } catch (error) {
       console.error("Error creating item:", error);

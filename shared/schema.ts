@@ -77,7 +77,8 @@ export const itemCreateSchema = z.object({
   cost: z.coerce.number().nonnegative("Cost must be a positive number").optional().nullable(),
   purchaseDate: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
-  isFavorite: z.boolean().default(false)
+  isFavorite: z.boolean().default(false),
+  estimatedWears: z.coerce.number().nonnegative("Estimated wears must be a positive number").default(0)
 });
 
 export const wearCreateSchema = z.object({
