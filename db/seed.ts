@@ -23,32 +23,38 @@ async function seed() {
       console.log("Settings already exist, skipping settings seed.");
     }
     
-    // Check if categories already exist
-    const existingCategories = await db.query.categories.findMany();
+    // Define the categories we want to ensure exist
+    console.log("Checking and adding missing categories...");
     
-    // Only seed categories if none exist
-    if (existingCategories.length === 0) {
-      console.log("Seeding categories...");
-      
-      const categoryData = [
-        { name: "Tops" },
-        { name: "Bottoms" },
-        { name: "Outerwear" },
-        { name: "Shoes" },
-        { name: "Accessories" },
-        { name: "Sarees" },
-        { name: "Nightwear" },
-        { name: "Salwar Kurta" },   // instead of Ethnicwear
-        { name: "Activewear" },
-        { name: "Loungewear" },
-        { name: "Dress" },          // instead of Formals
-        { name: "Skirt" }           // instead of Partywear
-      ];
-      // Insert categories
-      await db.insert(schema.categories).values(categoryData);
-      console.log("Categories seeded successfully!");
+    const categoryData = [
+      { name: "Tops" },
+      { name: "Bottoms" },
+      { name: "Outerwear" },
+      { name: "Shoes" },
+      { name: "Accessories" },
+      { name: "Sarees" },
+      { name: "Nightwear" },
+      { name: "Salwar Kurta" },
+      { name: "Activewear" },
+      { name: "Loungewear" },
+      { name: "Dress" },
+      { name: "Skirt" }
+    ];
+    
+    // Get existing categories
+    const existingCategories = await db.query.categories.findMany();
+    const existingCategoryNames = new Set(existingCategories.map(c => c.name));
+    
+    // Filter out categories that already exist
+    const newCategories = categoryData.filter(category => !existingCategoryNames.has(category.name));
+    
+    if (newCategories.length > 0) {
+      console.log(`Adding ${newCategories.length} new categories...`);
+      await db.insert(schema.categories).values(newCategories);
+      console.log("New categories added successfully!");
+      console.log("Added categories: " + newCategories.map(c => c.name).join(", "));
     } else {
-      console.log("Categories already exist, skipping category seed.");
+      console.log("All categories already exist, no new categories to add.");
     }
     
     // Check if items already exist
