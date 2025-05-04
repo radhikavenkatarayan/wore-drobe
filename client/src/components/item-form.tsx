@@ -48,14 +48,13 @@ export function ItemForm({
     isFavorite: false
   }
 }: ItemFormProps) {
-  const [currencySymbol, setCurrencySymbol] = useState('$');
+  // Fetch currency settings using react-query to automatically update
+  const { data: settings } = useQuery({
+    queryKey: ['/api/settings']
+  });
   
-  // Fetch currency settings
-  useEffect(() => {
-    getCurrencySettings().then(settings => {
-      setCurrencySymbol(settings.symbol);
-    });
-  }, []);
+  // Get currency symbol from settings
+  const currencySymbol = settings?.currencySymbol || '$';
   
   const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
     queryKey: ['/api/categories']
