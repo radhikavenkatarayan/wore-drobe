@@ -21,8 +21,24 @@ export default function LogWear() {
   const urlItemId = urlParams.get("itemId") || urlParams.get("id"); // Support both itemId and id parameters
   const initialItemId = urlItemId ? parseInt(urlItemId) : undefined;
   
+  // Define the structure for wear with item
+  interface WearWithItem {
+    id: number;
+    itemId: number;
+    date: string;
+    notes?: string;
+    item?: {
+      id: number;
+      name: string;
+      category?: {
+        id: number;
+        name: string;
+      };
+    };
+  }
+  
   // Fetch all wears with items info
-  const { data: wears, isLoading: wearsLoading } = useQuery({
+  const { data: wears, isLoading: wearsLoading } = useQuery<WearWithItem[]>({
     queryKey: ['/api/wears'],
     enabled: activeTab === "history"
   });
@@ -108,7 +124,7 @@ export default function LogWear() {
                 </div>
               ) : wears && wears.length > 0 ? (
                 <div className="space-y-3">
-                  {wears.map((wear: any) => (
+                  {wears.map((wear: WearWithItem) => (
                     <div key={wear.id} className="flex items-center p-3 bg-gray-50 rounded-md">
                       <div className="h-12 w-12 rounded-md bg-gray-200 flex-shrink-0 flex items-center justify-center text-lg font-medium text-gray-600 overflow-hidden">
                         {wear.item?.category?.name?.[0] || "?"}
