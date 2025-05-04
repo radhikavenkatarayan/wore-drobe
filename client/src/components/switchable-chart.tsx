@@ -1,6 +1,4 @@
-import { useState, useEffect } from 'react';
-import { useQuery } from "@tanstack/react-query";
-import { Settings } from "@shared/schema";
+import { useState } from 'react';
 import ChartCard from "@/components/chart-card";
 import { WearSummary, CategoryStats, LeastWornItem, MostWornItem } from "@/lib/types";
 import {
@@ -34,8 +32,6 @@ export default function SwitchableChart({
   isLoading
 }: SwitchableChartProps) {
   const [selectedView, setSelectedView] = useState<ChartViewOption>("cost-per-wear");
-  
-  // Currency symbol is now passed from the parent component
   
   // Generate cost per wear chart data
   const getCostPerWearChartData = () => {

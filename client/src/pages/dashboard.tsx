@@ -51,8 +51,8 @@ export default function Dashboard() {
   return (
     <div className="p-6">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-800">Dashboard</h2>
-        <p className="text-gray-600">Overview of your wardrobe and analytics</p>
+        <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 mb-1">Your Wardrobe Dashboard</h2>
+        <p className="text-gray-600">Insights and analytics to help you make sustainable fashion choices</p>
       </div>
       
       {/* Stats Overview */}
@@ -117,13 +117,17 @@ export default function Dashboard() {
           categoryStats={categoryStats}
           leastWorn={leastWorn}
           mostWorn={stats?.mostWornItem ? [stats.mostWornItem] : []}
+          currencySymbol={currencySymbol}
           isLoading={categoryStatsLoading || trendsLoading || leastWornLoading}
         />
       </div>
       
       {/* Most Worn Item */}
       <div className="mb-8">
-        <h3 className="text-xl font-bold mb-4">Most Worn Item</h3>
+        <h3 className="text-xl font-bold mb-4 flex items-center">
+          <span className="mr-2">⭐</span>
+          <span>Most Worn Item</span>
+        </h3>
         {statsLoading || !stats?.mostWornItem ? (
           <Card className="overflow-hidden">
             <div className="p-6">
@@ -192,7 +196,10 @@ export default function Dashboard() {
 
       {/* Items Not Worn in 60+ Days */}
       <div className="mb-8">
-        <h3 className="text-xl font-bold mb-4">Items Not Worn in 60+ Days</h3>
+        <h3 className="text-xl font-bold mb-4 flex items-center">
+          <span className="mr-2">⚠️</span>
+          <span>Items Not Worn in 60+ Days</span>
+        </h3>
         {statsLoading || !stats?.notWornItems || stats.notWornItems.length === 0 ? (
           <Card className="p-6">
             <div className="text-center py-8">

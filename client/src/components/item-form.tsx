@@ -159,8 +159,9 @@ export function ItemForm({
                           min="0" 
                           placeholder="0.00" 
                           className="pl-7"
-                          {...field}
-                          value={field.value === undefined ? "" : field.value}
+                          placeholder="0.00" 
+                          className="pl-7"
+                          value={field.value === undefined || field.value === null ? "" : field.value.toString()}
                           onChange={(e) => {
                             const value = e.target.value === "" ? undefined : parseFloat(e.target.value);
                             field.onChange(value);
