@@ -403,6 +403,7 @@ export default function ItemDetail() {
                 <SustainableAlternatives 
                   item={item} 
                   currencySymbol={currencySymbol}
+                  activeTab={activeTab}
                 />
               ) : (
                 <div className="p-8 text-center">
