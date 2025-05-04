@@ -1,13 +1,27 @@
 import { useEffect, useState } from "react";
 import { useParams, useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency, formatDate, formatDateRelative } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar } from "@/components/ui/calendar";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
 import { Item, Category, Wear } from "@shared/schema";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { Trash2, Edit, Tag } from "lucide-react";
 
 type ItemWithDetails = Item & {
   category: Category;
@@ -20,8 +34,10 @@ type ItemWithDetails = Item & {
 export default function ItemDetail() {
   const params = useParams<{ id: string }>();
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const itemId = params?.id ? parseInt(params.id) : null;
   const [activeTab, setActiveTab] = useState("details");
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   
   // Fetch item details
   const { data: item, isLoading: itemLoading, error } = useQuery<ItemWithDetails>({
@@ -34,6 +50,40 @@ export default function ItemDetail() {
     queryKey: ["/api/wears", { itemId }],
     enabled: !!itemId && activeTab === "history"
   });
+  
+  // Delete item mutation
+  const deleteMutation = useMutation({
+    mutationFn: async () => {
+      if (!itemId) return null;
+      return await apiRequest('DELETE', `/api/items/${itemId}`);
+    },
+    onSuccess: () => {
+      // Invalidate queries
+      queryClient.invalidateQueries({ queryKey: ["/api/items"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics/dashboard-stats"] });
+      
+      toast({
+        title: "Success",
+        description: "Item deleted successfully",
+      });
+      
+      // Redirect back to items list
+      setLocation("/items");
+    },
+    onError: (error) => {
+      console.error("Error deleting item:", error);
+      toast({
+        title: "Error",
+        description: "Failed to delete item. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+  
+  // Handle delete action
+  const handleDelete = () => {
+    deleteMutation.mutate();
+  };
   
   // Calculate cost per wear
   const [costPerWear, setCostPerWear] = useState<string | null>(null);
@@ -95,13 +145,54 @@ export default function ItemDetail() {
             >
               Back to Items
             </Button>
+            
             <Button 
               variant="default" 
               size="sm"
+              className="bg-green-600 hover:bg-green-700"
               onClick={() => setLocation(`/wears?itemId=${itemId}`)}
             >
-              Log Wear
+              <span className="mr-1">📈</span> Log Wear
             </Button>
+            
+            <Button 
+              variant="outline" 
+              size="sm"
+              className="text-blue-600 border-blue-600 hover:bg-blue-50"
+              onClick={() => setLocation(`/items/${itemId}/edit`)}
+            >
+              <Edit className="h-4 w-4 mr-1" /> Edit
+            </Button>
+            
+            <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+              <AlertDialogTrigger asChild>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  className="text-red-600 border-red-600 hover:bg-red-50"
+                >
+                  <Trash2 className="h-4 w-4 mr-1" /> Delete
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will permanently delete the item "{item?.name}" and all its wear history.
+                    This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction 
+                    onClick={handleDelete}
+                    className="bg-red-600 hover:bg-red-700"
+                  >
+                    {deleteMutation.isPending ? "Deleting..." : "Delete Item"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </CardHeader>
         
