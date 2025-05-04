@@ -192,7 +192,7 @@ export default function Items() {
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>
-              Add New Item
+              Add New Item 👕
             </Button>
           </div>
         </CardContent>
@@ -262,15 +262,15 @@ export default function Items() {
               />
             </svg>
             <h3 className="text-lg font-medium text-gray-900 mb-2">
-              No items found
+              No items found 👕
             </h3>
             <p className="text-gray-500 mb-6">
               {searchQuery || categoryFilter !== "all" 
-                ? "Try adjusting your filters or search query" 
-                : "Start building your wardrobe by adding items"}
+                ? "Nothing here — try adjusting your filters! 🔍" 
+                : "Your closet's empty — let's fill it with style! 👗✨"}
             </p>
             <Button onClick={() => setLocation("/add")}>
-              Add New Item
+              Add New Item ✨
             </Button>
           </div>
         </Card>

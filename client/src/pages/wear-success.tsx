@@ -55,8 +55,8 @@ export default function WearSuccess() {
       
       setSuccess(true);
       toast({
-        title: "Wear logged successfully",
-        description: `Logged a wear for ${data.item.name}`,
+        title: "Wear logged successfully! 🎉",
+        description: `${data.item.name} is now part of your wear history! 👕`,
       });
     }
   }, [data, toast]);
@@ -92,9 +92,9 @@ export default function WearSuccess() {
             {isLoading ? (
               <Skeleton className="h-8 w-1/2 mx-auto" />
             ) : success ? (
-              "Wear Logged Successfully!"
+              "Wear Logged Successfully! 🧵✨"
             ) : (
-              "Error Logging Wear"
+              "Error Logging Wear 😔"
             )}
           </CardTitle>
         </CardHeader>

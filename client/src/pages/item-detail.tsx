@@ -253,13 +253,13 @@ export default function ItemDetail() {
                     />
                   </svg>
                   <h3 className="text-lg font-medium text-gray-900 mb-2">
-                    No wear logs found
+                    No wear logs found 👔
                   </h3>
                   <p className="text-gray-500 mb-6">
-                    You haven't logged any wears for this item yet
+                    No wears yet — closet's feeling lonely! 🧥
                   </p>
                   <Button onClick={() => setLocation(`/wears?itemId=${itemId}`)}>
-                    Log Your First Wear
+                    Log Your First Wear ✨
                   </Button>
                 </div>
               )}
