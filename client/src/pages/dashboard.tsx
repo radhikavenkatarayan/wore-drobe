@@ -49,6 +49,32 @@ export default function Dashboard() {
     queryKey: ['/api/analytics/least-worn']
   });
   
+  // Check if there are any items in the wardrobe
+  const hasItems = !statsLoading && stats?.totalItems && stats.totalItems > 0;
+
+  // If there are no items, show an empty state message
+  if (!hasItems && !statsLoading) {
+    return (
+      <div className="p-6">
+        <div className="mb-6">
+          <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 mb-1">Your Wardrobe Dashboard</h2>
+          <p className="text-gray-600">Insights and analytics to help you make sustainable fashion choices</p>
+        </div>
+        
+        <div className="flex flex-col items-center justify-center min-h-[60vh] p-6 bg-white rounded-lg shadow-sm border border-gray-100">
+          <div className="text-6xl mb-4">🧵</div>
+          <h3 className="text-2xl font-semibold text-gray-800 mb-2">No items yet — the wardrobe is waiting 🧵</h3>
+          <p className="text-gray-600 mb-8 text-center max-w-md">Start by adding your first clothing item to begin tracking your wardrobe sustainability journey.</p>
+          <Link href="/items/add">
+            <Button size="lg" className="bg-blue-600 hover:bg-blue-700">
+              Add Your First Item
+            </Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+  
   return (
     <div className="p-6">
       <div className="mb-6">

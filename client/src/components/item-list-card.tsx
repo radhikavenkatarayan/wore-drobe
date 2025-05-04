@@ -27,8 +27,8 @@ export default function ItemListCard({ title, items, viewAllLink, type, isLoadin
       <CardContent className="p-6">
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-medium text-gray-800">{title}</h3>
-          <Link href={viewAllLink}>
-            <a className="text-sm font-medium text-blue-600 hover:text-blue-700">View All</a>
+          <Link href={viewAllLink} className="text-sm font-medium text-blue-600 hover:text-blue-700">
+            View All
           </Link>
         </div>
         
