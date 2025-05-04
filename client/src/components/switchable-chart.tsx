@@ -21,6 +21,7 @@ interface SwitchableChartProps {
   categoryStats?: CategoryStats[];
   leastWorn?: LeastWornItem[];
   mostWorn?: MostWornItem[];
+  currencySymbol?: string;
   isLoading: boolean;
 }
 
@@ -29,17 +30,12 @@ export default function SwitchableChart({
   categoryStats = [],
   leastWorn = [],
   mostWorn = [],
+  currencySymbol = '$',
   isLoading
 }: SwitchableChartProps) {
   const [selectedView, setSelectedView] = useState<ChartViewOption>("cost-per-wear");
   
-  // Fetch currency settings directly with react-query
-  const { data: settings } = useQuery<Settings>({
-    queryKey: ['/api/settings']
-  });
-  
-  // Get currency symbol from settings
-  const currencySymbol = settings?.currencySymbol || '$';
+  // Currency symbol is now passed from the parent component
   
   // Generate cost per wear chart data
   const getCostPerWearChartData = () => {

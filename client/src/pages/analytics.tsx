@@ -16,6 +16,13 @@ import { LeastWornItem, CategoryStats, WearSummary } from "@/lib/types";
 import { Settings } from "@shared/schema";
 
 export default function Analytics() {
+  // Fetch currency settings directly with react-query
+  const { data: settings } = useQuery<Settings>({
+    queryKey: ['/api/settings']
+  });
+  
+  // Get currency symbol from settings
+  const currencySymbol = settings?.currencySymbol || '$';
   // Fetch category stats for chart
   const { data: categoryStats, isLoading: categoryStatsLoading } = useQuery<CategoryStats[]>({
     queryKey: ['/api/analytics/category-stats']
@@ -44,6 +51,7 @@ export default function Analytics() {
           monthlyTrends={monthlyTrends}
           categoryStats={categoryStats}
           leastWorn={leastWorn}
+          currencySymbol={currencySymbol}
           isLoading={categoryStatsLoading || trendsLoading || leastWornLoading}
         />
       </div>
@@ -73,13 +81,13 @@ export default function Analytics() {
                     <TableRow key={item.item.id}>
                       <TableCell className="font-medium">{item.item.name}</TableCell>
                       <TableCell>{item.category.name}</TableCell>
-                      <TableCell>{formatCurrency(item.item.cost)}</TableCell>
+                      <TableCell>{formatCurrency(item.item.cost, currencySymbol)}</TableCell>
                       <TableCell>{item.wearCount}</TableCell>
                       <TableCell>
                         {item.lastWorn ? formatDateRelative(item.lastWorn) : 'Never worn'}
                       </TableCell>
                       <TableCell className={item.costPerWear > 20 ? 'text-red-600' : (item.costPerWear > 10 ? 'text-amber-600' : 'text-green-600')}>
-                        {formatCurrency(item.costPerWear)}
+                        {formatCurrency(item.costPerWear, currencySymbol)}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -114,7 +122,7 @@ export default function Analytics() {
               <div className="p-4 bg-amber-50 rounded-md border border-amber-100">
                 <h4 className="font-medium text-amber-800 mb-2">Cost Efficiency</h4>
                 <p className="text-sm text-amber-700">
-                  Your average cost per wear is {formatCurrency(leastWorn.reduce((sum, item) => sum + item.costPerWear, 0) / leastWorn.length)}. 
+                  Your average cost per wear is {formatCurrency(leastWorn.reduce((sum, item) => sum + item.costPerWear, 0) / leastWorn.length, currencySymbol)}. 
                   Items with high cost per wear may not be providing good value.
                 </p>
               </div>
