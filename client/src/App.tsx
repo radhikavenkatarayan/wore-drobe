@@ -9,6 +9,7 @@ import Items from "@/pages/items";
 import AddItem from "@/pages/add-item";
 import LogWear from "@/pages/log-wear";
 import Analytics from "@/pages/analytics";
+import ItemQRCode from "@/pages/item-qr-code";
 import { useState } from "react";
 
 function Router() {
@@ -39,6 +40,7 @@ function Router() {
           <Route path="/add" component={AddItem} />
           <Route path="/wears" component={LogWear} />
           <Route path="/analytics" component={Analytics} />
+          <Route path="/items/:id/qr" component={ItemQRCode} />
           <Route component={NotFound} />
         </Switch>
       </div>
