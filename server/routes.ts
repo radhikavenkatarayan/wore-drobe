@@ -100,8 +100,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ? new Date(validatedData.purchaseDate) 
         : undefined;
       
+      // Convert cost to string if it's a number - database expects string
+      const cost = validatedData.cost !== null && validatedData.cost !== undefined
+        ? validatedData.cost.toString()
+        : validatedData.cost;
+        
       const itemData = {
         ...validatedData,
+        cost,
         purchaseDate
       };
       
@@ -131,8 +137,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ? new Date(validatedData.purchaseDate) 
         : undefined;
       
+      // Convert cost to string if it's a number - database expects string
+      const cost = validatedData.cost !== null && validatedData.cost !== undefined
+        ? validatedData.cost.toString()
+        : validatedData.cost;
+        
       const itemData = {
         ...validatedData,
+        cost,
         purchaseDate
       };
       

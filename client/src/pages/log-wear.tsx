@@ -18,7 +18,7 @@ export default function LogWear() {
   
   // Extract item ID from URL if present
   const urlParams = new URLSearchParams(search);
-  const urlItemId = urlParams.get("itemId");
+  const urlItemId = urlParams.get("itemId") || urlParams.get("id"); // Support both itemId and id parameters
   const initialItemId = urlItemId ? parseInt(urlItemId) : undefined;
   
   // Fetch all wears with items info
