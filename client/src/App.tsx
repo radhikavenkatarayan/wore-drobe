@@ -12,6 +12,7 @@ import LogWear from "@/pages/log-wear";
 import Analytics from "@/pages/analytics";
 import ItemQRCode from "@/pages/item-qr-code";
 import WearSuccess from "@/pages/wear-success";
+import QuickWear from "@/pages/quick-wear";
 import ItemDetail from "@/pages/item-detail";
 import SettingsPage from "@/pages/settings";
 import { useState } from "react";
@@ -48,7 +49,8 @@ function Router() {
           <Route path="/settings" component={SettingsPage} />
           <Route path="/items/:id/qr" component={ItemQRCode} />
           <Route path="/items/:id" component={ItemDetail} />
-          <Route path="/wear" component={WearSuccess} />
+          <Route path="/wear" component={QuickWear} />
+          <Route path="/wear-success" component={WearSuccess} />
           <Route component={NotFound} />
         </Switch>
       </div>
