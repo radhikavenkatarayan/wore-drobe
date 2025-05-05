@@ -263,6 +263,54 @@ export const storage: Storage = {
       return newSettings;
     }
   },
+
+  // Wardrobe Layout functions
+  async createWardrobeLayout(data: schema.WardrobeLayoutInsert) {
+    const [layout] = await db.insert(schema.wardrobeLayouts)
+      .values(data)
+      .returning();
+    return layout;
+  },
+
+  async getWardrobeLayoutsByUser(userId: number) {
+    return await db.query.wardrobeLayouts.findMany({
+      where: eq(schema.wardrobeLayouts.userId, userId),
+      orderBy: desc(schema.wardrobeLayouts.updatedAt)
+    });
+  },
+
+  async getWardrobeLayoutById(id: number) {
+    return await db.query.wardrobeLayouts.findFirst({
+      where: eq(schema.wardrobeLayouts.id, id)
+    });
+  },
+
+  async updateWardrobeLayout(id: number, data: Partial<schema.WardrobeLayoutInsert>) {
+    try {
+      const [updatedLayout] = await db.update(schema.wardrobeLayouts)
+        .set({
+          ...data,
+          updatedAt: new Date()
+        })
+        .where(eq(schema.wardrobeLayouts.id, id))
+        .returning();
+      return updatedLayout;
+    } catch (error) {
+      console.error('Error updating wardrobe layout:', error);
+      return undefined;
+    }
+  },
+
+  async deleteWardrobeLayout(id: number) {
+    try {
+      await db.delete(schema.wardrobeLayouts)
+        .where(eq(schema.wardrobeLayouts.id, id));
+      return true;
+    } catch (error) {
+      console.error('Error deleting wardrobe layout:', error);
+      return false;
+    }
+  },
   
   // Analytics
   async getRecentlyWornItems(limit = 3) {
