@@ -20,6 +20,7 @@ export interface Storage {
   getUserById: (id: number) => Promise<schema.User | undefined>;
   getUserByUsername: (username: string) => Promise<schema.User | undefined>;
   createUser: (data: schema.UserInsert) => Promise<schema.User>;
+  updateUserProfile: (id: number, data: Partial<schema.UserInsert>) => Promise<schema.User | undefined>;
   
   // Categories
   getAllCategories: () => Promise<schema.Category[]>;
@@ -74,6 +75,22 @@ export const storage: Storage = {
       .values(data)
       .returning();
     return user;
+  },
+
+  async updateUserProfile(id: number, data: Partial<schema.UserInsert>) {
+    try {
+      const [updatedUser] = await db.update(schema.users)
+        .set({
+          ...data,
+          updatedAt: new Date()
+        })
+        .where(eq(schema.users.id, id))
+        .returning();
+      return updatedUser;
+    } catch (error) {
+      console.error('Error updating user profile:', error);
+      return undefined;
+    }
   },
 
   // Categories
