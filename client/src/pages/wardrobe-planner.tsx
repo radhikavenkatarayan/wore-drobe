@@ -16,7 +16,7 @@ import { Loader2, Info, Save, Plus, Trash2, Edit, ArrowLeft } from 'lucide-react
 import { WardrobeRoom } from '../components/wardrobe-planner/wardrobe-room';
 import { FurniturePalette } from '../components/wardrobe-planner/furniture-palette';
 import { ClothingItemsList } from '../components/wardrobe-planner/clothing-items-list';
-import { WardrobeLayout } from '@shared/schema';
+import { WardrobeLayout, ItemWithCategory } from '@shared/schema';
 
 interface DraggableFurniture {
   id: string;
@@ -67,7 +67,7 @@ export default function WardrobePlanner() {
   });
   
   // Fetch user's clothing items
-  const { data: userItems, isLoading: isLoadingItems } = useQuery({
+  const { data: userItems, isLoading: isLoadingItems } = useQuery<ItemWithCategory[]>({
     queryKey: ['/api/items'],
     queryFn: getQueryFn({ on401: 'throw' }),
   });
