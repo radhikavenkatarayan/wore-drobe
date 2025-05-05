@@ -120,9 +120,12 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
             </Link>
           </div>
           <div className="flex items-start gap-2">
-            {wearCount > 0 && item.cost && !wearsLoading && (
-              <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                {currencySymbol}{(parseFloat(item.cost as any) / wearCount).toFixed(0)}/wear
+            {item.cost && !wearsLoading && (
+              <Badge variant="outline" className={`${wearCount > 0 ? 'bg-green-50 text-green-700 border-green-200' : 'bg-orange-50 text-orange-700 border-orange-200'}`}>
+                {wearCount > 0 
+                  ? `${currencySymbol}${(parseFloat(item.cost as any) / wearCount).toFixed(0)}/wear`
+                  : 'Never worn'
+                }
               </Badge>
             )}
             {item.isFavorite && (
@@ -162,6 +165,18 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
             </div>
           )}
           
+          {item.cost !== null && item.cost !== undefined && (
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-600">Cost per Wear:</span>
+              <span className="font-medium">
+                {wearCount > 0 
+                  ? `${currencySymbol}${(parseFloat(item.cost as any) / wearCount).toFixed(0)}/wear`
+                  : 'Never worn'
+                }
+              </span>
+            </div>
+          )}
+          
           {item.purchaseDate && (
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Purchased:</span>
@@ -179,11 +194,6 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
                 <span>Worn {wearCount} {wearCount === 1 ? 'time' : 'times'}</span>
               )}
             </div>
-            {wearCount > 0 && item.cost && (
-              <div className="text-sm font-medium text-amber-600">
-                {costPerWear}/wear
-              </div>
-            )}
           </div>
           
           {statusText && (

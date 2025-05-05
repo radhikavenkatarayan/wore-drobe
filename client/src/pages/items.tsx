@@ -42,6 +42,25 @@ export default function Items() {
     queryKey: ['/api/categories']
   });
   
+  // Fetch all wears to calculate cost per wear
+  const { data: wears } = useQuery<any[]>({
+    queryKey: ['/api/wears'],
+  });
+
+  // Calculate wear counts for all items
+  const getWearCount = (itemId: number) => {
+    if (!wears) return 0;
+    return wears.filter(wear => wear.itemId === itemId).length;
+  };
+
+  // Calculate cost per wear for an item
+  const getCostPerWear = (item: Item) => {
+    if (!item.cost) return 0;
+    const wearCount = getWearCount(item.id);
+    if (wearCount === 0) return parseFloat(item.cost.toString()); // If never worn, return full cost
+    return parseFloat(item.cost.toString()) / wearCount;
+  };
+  
   // Fetch items
   const { data: items, isLoading: itemsLoading } = useQuery<Item[]>({
     queryKey: ['/api/items'],
@@ -75,6 +94,10 @@ export default function Items() {
             return parseFloat(a.cost?.toString() || "0") - parseFloat(b.cost?.toString() || "0");
           case "price-desc":
             return parseFloat(b.cost?.toString() || "0") - parseFloat(a.cost?.toString() || "0");
+          case "cpw-asc":
+            return getCostPerWear(a) - getCostPerWear(b);
+          case "cpw-desc":
+            return getCostPerWear(b) - getCostPerWear(a);
           case "newest":
             return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
           case "oldest":
@@ -83,7 +106,8 @@ export default function Items() {
             return 0;
         }
       });
-    }
+    },
+    enabled: !!wears // Only run this query after wears are loaded
   });
   
   // Delete item mutation
@@ -177,6 +201,8 @@ export default function Items() {
                   <SelectItem value="name-desc">Name (Z-A)</SelectItem>
                   <SelectItem value="price-asc">Price (Low to High)</SelectItem>
                   <SelectItem value="price-desc">Price (High to Low)</SelectItem>
+                  <SelectItem value="cpw-asc">Cost per Wear (Low to High)</SelectItem>
+                  <SelectItem value="cpw-desc">Cost per Wear (High to Low)</SelectItem>
                   <SelectItem value="newest">Newest First</SelectItem>
                   <SelectItem value="oldest">Oldest First</SelectItem>
                 </SelectContent>
