@@ -45,8 +45,6 @@ export interface Storage {
   getSettings: () => Promise<schema.Settings>;
   updateSettings: (data: Partial<schema.SettingsInsert>) => Promise<schema.Settings>;
   
-  // Wardrobe Layouts section removed
-  
   // Analytics
   getRecentlyWornItems: (limit?: number) => Promise<any[]>;
   getLeastWornItems: (limit?: number) => Promise<any[]>;
