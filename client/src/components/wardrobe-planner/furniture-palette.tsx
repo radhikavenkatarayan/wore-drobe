@@ -22,12 +22,12 @@ interface FurniturePaletteProps {
 }
 
 const furnitureTypes = [
-  { id: 'closet', name: 'Closet', defaultWidth: 120, defaultHeight: 60 },
-  { id: 'dresser', name: 'Dresser', defaultWidth: 100, defaultHeight: 40 },
+  { id: 'closet', name: 'Wardrobe Closet', defaultWidth: 120, defaultHeight: 60 },
+  { id: 'dresser', name: 'Drawer Unit', defaultWidth: 100, defaultHeight: 40 },
   { id: 'rack', name: 'Clothing Rack', defaultWidth: 120, defaultHeight: 30 },
-  { id: 'shelf', name: 'Shelf', defaultWidth: 120, defaultHeight: 30 },
-  { id: 'wall', name: 'Wall', defaultWidth: 200, defaultHeight: 10 },
-  { id: 'custom', name: 'Custom Box', defaultWidth: 60, defaultHeight: 60 },
+  { id: 'shelf', name: 'Wall Shelf', defaultWidth: 120, defaultHeight: 30 },
+  { id: 'wall', name: 'Wall/Divider', defaultWidth: 200, defaultHeight: 10 },
+  { id: 'custom', name: 'Storage Box', defaultWidth: 60, defaultHeight: 60 },
 ];
 
 const colorOptions = [
@@ -204,11 +204,12 @@ export function FurniturePalette({ onAddFurniture }: FurniturePaletteProps) {
   
   return (
     <div>
+      <p className="text-sm mb-4 text-muted-foreground">Create storage items for your virtual wardrobe layout:</p>
       <div className="mb-4">
-        <Label htmlFor="furniture-type">Furniture Type</Label>
+        <Label htmlFor="furniture-type">Storage Item Type</Label>
         <Select value={selectedType} onValueChange={handleTypeChange}>
           <SelectTrigger id="furniture-type">
-            <SelectValue placeholder="Select Furniture Type" />
+            <SelectValue placeholder="Select Storage Item Type" />
           </SelectTrigger>
           <SelectContent>
             {furnitureTypes.map((type) => (
@@ -280,7 +281,7 @@ export function FurniturePalette({ onAddFurniture }: FurniturePaletteProps) {
         onClick={handleAddFurniture} 
         className="w-full"
       >
-        Add to Room
+        Add Storage Item
       </Button>
     </div>
   );
