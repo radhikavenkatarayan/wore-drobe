@@ -5,10 +5,16 @@ import { itemCreateSchema, wearCreateSchema, usersInsertSchema } from "@shared/s
 import { ZodError } from "zod";
 import { getSustainableAlternatives, getSustainabilityAnalysis } from "./services/openai-service";
 import { setupAuth } from "./auth";
+import express from "express";
+import path from "path";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication
   const { isAuthenticated } = setupAuth(app);
+  
+  // Configure static file serving for uploads
+  const uploadsDir = path.join(process.cwd(), 'public/uploads');
+  app.use('/uploads', express.static(uploadsDir));
   
   // API prefix
   const apiPrefix = "/api";
