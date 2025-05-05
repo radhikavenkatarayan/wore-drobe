@@ -16,6 +16,11 @@ export interface CategoryStats {
 }
 
 export interface Storage {
+  // Users
+  getUserById: (id: number) => Promise<schema.User | undefined>;
+  getUserByUsername: (username: string) => Promise<schema.User | undefined>;
+  createUser: (data: schema.UserInsert) => Promise<schema.User>;
+  
   // Categories
   getAllCategories: () => Promise<schema.Category[]>;
   getCategoryById: (id: number) => Promise<schema.Category | undefined>;
@@ -25,6 +30,7 @@ export interface Storage {
   getAllItems: () => Promise<schema.ItemWithCategory[]>;
   getItemById: (id: number) => Promise<schema.ItemWithCategory | undefined>;
   getItemsByCategory: (categoryId: number) => Promise<schema.ItemWithCategory[]>;
+  getItemsByUser: (userId: number) => Promise<schema.ItemWithCategory[]>;
   createItem: (data: schema.ItemInsert) => Promise<schema.Item>;
   updateItem: (id: number, data: Partial<schema.ItemInsert>) => Promise<schema.Item | undefined>;
   deleteItem: (id: number) => Promise<boolean>;
@@ -50,6 +56,26 @@ export interface Storage {
 }
 
 export const storage: Storage = {
+  // Users
+  async getUserById(id: number) {
+    return await db.query.users.findFirst({
+      where: eq(schema.users.id, id)
+    });
+  },
+
+  async getUserByUsername(username: string) {
+    return await db.query.users.findFirst({
+      where: eq(schema.users.username, username)
+    });
+  },
+
+  async createUser(data: schema.UserInsert) {
+    const [user] = await db.insert(schema.users)
+      .values(data)
+      .returning();
+    return user;
+  },
+
   // Categories
   async getAllCategories() {
     return await db.query.categories.findMany({
@@ -92,6 +118,16 @@ export const storage: Storage = {
   async getItemsByCategory(categoryId: number) {
     return await db.query.items.findMany({
       where: eq(schema.items.categoryId, categoryId),
+      with: {
+        category: true
+      },
+      orderBy: asc(schema.items.name)
+    });
+  },
+
+  async getItemsByUser(userId: number) {
+    return await db.query.items.findMany({
+      where: eq(schema.items.userId, userId),
       with: {
         category: true
       },

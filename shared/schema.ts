@@ -51,7 +51,7 @@ export const items = pgTable("items", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   categoryId: integer("category_id").references(() => categories.id).notNull(),
-  userId: integer("user_id").references(() => users.id).notNull(),
+  userId: integer("user_id").references(() => users.id), // Made optional during migration
   color: text("color"),
   brand: text("brand"),
   cost: decimal("cost", { precision: 10, scale: 2 }),

@@ -1,11 +1,15 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { itemCreateSchema, wearCreateSchema } from "@shared/schema";
+import { itemCreateSchema, wearCreateSchema, usersInsertSchema } from "@shared/schema";
 import { ZodError } from "zod";
 import { getSustainableAlternatives, getSustainabilityAnalysis } from "./services/openai-service";
+import { setupAuth } from "./auth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Set up authentication
+  const { isAuthenticated } = setupAuth(app);
+  
   // API prefix
   const apiPrefix = "/api";
   
