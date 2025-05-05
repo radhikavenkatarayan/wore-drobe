@@ -45,6 +45,13 @@ export interface Storage {
   getSettings: () => Promise<schema.Settings>;
   updateSettings: (data: Partial<schema.SettingsInsert>) => Promise<schema.Settings>;
   
+  // Wardrobe Layouts
+  createWardrobeLayout: (data: schema.WardrobeLayoutInsert) => Promise<schema.WardrobeLayout>;
+  getWardrobeLayoutsByUser: (userId: number) => Promise<schema.WardrobeLayout[]>;
+  getWardrobeLayoutById: (id: number) => Promise<schema.WardrobeLayout | undefined>;
+  updateWardrobeLayout: (id: number, data: Partial<schema.WardrobeLayoutInsert>) => Promise<schema.WardrobeLayout | undefined>;
+  deleteWardrobeLayout: (id: number) => Promise<boolean>;
+  
   // Analytics
   getRecentlyWornItems: (limit?: number) => Promise<any[]>;
   getLeastWornItems: (limit?: number) => Promise<any[]>;
