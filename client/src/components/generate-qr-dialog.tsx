@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { getQuickWearUrl } from "@/lib/utils";
 
 interface GenerateQRDialogProps {
   isOpen: boolean;
@@ -20,8 +21,7 @@ interface GenerateQRDialogProps {
 
 export function GenerateQRDialog({ isOpen, onClose, itemId, itemName }: GenerateQRDialogProps) {
   const [qrValue] = useState(() => {
-    const baseUrl = window.location.origin;
-    return `${baseUrl}/wear?id=${itemId}`;
+    return getQuickWearUrl(itemId);
   });
 
   const downloadQRCode = () => {

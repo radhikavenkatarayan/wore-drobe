@@ -5,7 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, getQuickWearUrl } from "@/lib/utils";
 
 export default function ItemQRCode() {
   const [_, setLocation] = useLocation();
@@ -22,10 +22,8 @@ export default function ItemQRCode() {
   // Generate QR code for quick wear endpoint
   useEffect(() => {
     if (itemId) {
-      // Generate a full URL to the wear page with the itemId
-      const baseUrl = window.location.origin;
-      const url = `${baseUrl}/wear?id=${itemId}`;
-      setQrValue(url);
+      // Generate a full URL to the wear page with the itemId using our utility function
+      setQrValue(getQuickWearUrl(itemId));
     }
   }, [itemId]);
   
