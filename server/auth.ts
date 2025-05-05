@@ -8,6 +8,7 @@ import { storage } from "./storage";
 import * as schema from "@shared/schema";
 import connectPg from "connect-pg-simple";
 import { pool } from "@db";
+import { upload, getImageUrl } from "./utils/upload";
 
 declare global {
   namespace Express {
@@ -189,6 +190,41 @@ export function setupAuth(app: Express) {
     } catch (error) {
       console.error("Error updating profile:", error);
       res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+  
+  
+  // Profile image upload route
+  app.post("/api/user/profile/image", isAuthenticated, upload.single("profileImage"), async (req, res) => {
+    try {
+      // Check if file was uploaded
+      if (!req.file) {
+        return res.status(400).json({ message: "No image file provided" });
+      }
+      
+      const userId = req.user!.id;
+      const filename = req.file.filename;
+      
+      // Update user profile with image URL
+      const updatedUser = await storage.updateUserProfile(userId, {
+        profileImageUrl: filename,
+      });
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Generate full URL for client
+      const imageUrl = getImageUrl(filename);
+      
+      // Return success with image URL
+      res.status(200).json({ 
+        message: "Profile image uploaded successfully",
+        imageUrl
+      });
+    } catch (error) {
+      console.error("Error uploading profile image:", error);
+      res.status(500).json({ message: "Failed to upload profile image" });
     }
   });
 
