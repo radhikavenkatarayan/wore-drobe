@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { useParams, useNavigate } from 'wouter';
+import { useParams, useLocation } from 'wouter';
 import { useAuth } from '@/hooks/use-auth';
 import { queryClient, getQueryFn } from '@/lib/queryClient';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,9 +13,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, Info, Save, Plus, Trash2, Edit, ArrowLeft } from 'lucide-react';
-import { WardrobeRoom } from '@/components/wardrobe-planner/wardrobe-room';
-import { FurniturePalette } from '@/components/wardrobe-planner/furniture-palette';
-import { ClothingItemsList } from '@/components/wardrobe-planner/clothing-items-list';
+import { WardrobeRoom } from '../components/wardrobe-planner/wardrobe-room';
+import { FurniturePalette } from '../components/wardrobe-planner/furniture-palette';
+import { ClothingItemsList } from '../components/wardrobe-planner/clothing-items-list';
 import { WardrobeLayout } from '@shared/schema';
 
 interface DraggableFurniture {
@@ -44,7 +44,7 @@ interface LayoutData {
 
 export default function WardrobePlanner() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
+  const [, navigate] = useLocation();
   const { user } = useAuth();
   
   // If viewing a specific layout

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { useNavigate } from 'wouter';
+import { useLocation } from 'wouter';
 import { useAuth } from '@/hooks/use-auth';
 import { queryClient, getQueryFn } from '@/lib/queryClient';
 import { WardrobeLayout } from '@shared/schema';
@@ -13,7 +13,7 @@ import { format } from 'date-fns';
 
 export default function WardrobeLayouts() {
   const { user } = useAuth();
-  const navigate = useNavigate();
+  const [, navigate] = useLocation();
   const [searchTerm, setSearchTerm] = useState('');
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [layoutToDelete, setLayoutToDelete] = useState<WardrobeLayout | null>(null);

@@ -1,6 +1,6 @@
 import { useDrop } from 'react-dnd';
-import { FurnitureItem } from './furniture-item';
-import { ClothingItem } from './clothing-item';
+import { FurnitureItem } from '@/components/wardrobe-planner/furniture-item';
+import { ClothingItem } from '@/components/wardrobe-planner/clothing-item';
 import { ItemWithCategory } from '@shared/schema';
 
 interface DraggableFurniture {

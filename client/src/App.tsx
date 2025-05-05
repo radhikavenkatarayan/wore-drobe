@@ -18,6 +18,8 @@ import ItemDetail from "@/pages/item-detail";
 import SettingsPage from "@/pages/settings";
 import AuthPage from "@/pages/auth-page";
 import ProfilePage from "@/pages/profile-page";
+import WardrobePlanner from "@/pages/wardrobe-planner";
+import WardrobeLayouts from "@/pages/wardrobe-layouts";
 import { useState } from "react";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
@@ -62,6 +64,9 @@ function Router() {
               <ProtectedRoute path="/items/:id" component={ItemDetail} />
               <ProtectedRoute path="/wear" component={QuickWear} />
               <ProtectedRoute path="/wear-success" component={WearSuccess} />
+              <ProtectedRoute path="/wardrobe-layouts" component={WardrobeLayouts} />
+              <ProtectedRoute path="/wardrobe-planner/:id" component={WardrobePlanner} />
+              <ProtectedRoute path="/wardrobe-planner" component={WardrobePlanner} />
               <Route component={NotFound} />
             </Switch>
           </div>
