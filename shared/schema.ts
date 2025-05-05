@@ -3,6 +3,18 @@ import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { relations } from "drizzle-orm";
 import { z } from "zod";
 
+// Users table for authentication
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  username: text("username").notNull().unique(),
+  email: text("email").notNull().unique(),
+  password: text("password").notNull(),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull()
+});
+
 // Categories for clothing items
 export const categories = pgTable("categories", {
   id: serial("id").primaryKey(),
@@ -39,6 +51,7 @@ export const items = pgTable("items", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   categoryId: integer("category_id").references(() => categories.id).notNull(),
+  userId: integer("user_id").references(() => users.id).notNull(),
   color: text("color"),
   brand: text("brand"),
   cost: decimal("cost", { precision: 10, scale: 2 }),
@@ -69,13 +82,18 @@ export const settings = pgTable("settings", {
 });
 
 // Define relations
+export const usersRelations = relations(users, ({ many }) => ({
+  items: many(items)
+}));
+
 export const categoriesRelations = relations(categories, ({ many }) => ({
   items: many(items)
 }));
 
 export const itemsRelations = relations(items, ({ one, many }) => ({
   category: one(categories, { fields: [items.categoryId], references: [categories.id] }),
-  wears: many(wears)
+  wears: many(wears),
+  user: one(users, { fields: [items.userId], references: [users.id] })
 }));
 
 export const wearsRelations = relations(wears, ({ one }) => ({
@@ -83,6 +101,12 @@ export const wearsRelations = relations(wears, ({ one }) => ({
 }));
 
 // Define schemas for validation
+export const usersInsertSchema = createInsertSchema(users, {
+  username: (schema) => schema.min(3, "Username must be at least 3 characters"),
+  email: (schema) => schema.email("Must be a valid email address"),
+  password: (schema) => schema.min(6, "Password must be at least 6 characters")
+});
+
 export const categoriesInsertSchema = createInsertSchema(categories, {
   name: (schema) => schema.min(2, "Name must be at least 2 characters")
 });
@@ -98,6 +122,7 @@ export const wearsInsertSchema = createInsertSchema(wears);
 export const itemCreateSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   categoryId: z.coerce.number().positive("Please select a category"),
+  userId: z.coerce.number().positive("User ID is required").optional(), // Made optional for backward compatibility
   color: z.string().optional().nullable(),
   brand: z.string().optional().nullable(),
   cost: z.coerce.number().nonnegative("Cost must be a positive number").optional().nullable(),
@@ -134,6 +159,9 @@ export const wearCreateSchema = z.object({
 });
 
 // Type exports
+export type User = typeof users.$inferSelect;
+export type UserInsert = z.infer<typeof usersInsertSchema>;
+
 export type Category = typeof categories.$inferSelect;
 export type CategoryInsert = z.infer<typeof categoriesInsertSchema>;
 
