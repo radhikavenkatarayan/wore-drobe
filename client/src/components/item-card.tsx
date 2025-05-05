@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Item } from "@shared/schema";
-import { formatCurrency, formatDate, formatDateRelative, getCurrencySettings } from "@/lib/utils";
+import { formatCurrency, formatDate, formatDateRelative, getCurrencySettings, getQuickWearUrl } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 interface ItemCardProps {
   item: Item;
@@ -200,27 +200,18 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
         </div>
         
         <div className="mt-4 flex justify-between items-center">
-          <Button
-            variant="default"
-            size="sm"
-            onClick={() => quickWearMutation.mutate()}
-            disabled={quickWearMutation.isPending}
-            className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-1"
-          >
-            {quickWearMutation.isPending ? (
-              <>
-                <span className="animate-spin mr-1">⟳</span> 
-                Logging...
-              </>
-            ) : (
-              <>
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
-                Quick Log Wear
-              </>
-            )}
-          </Button>
+          <Link href={getQuickWearUrl(item.id)}>
+            <Button
+              variant="default"
+              size="sm"
+              className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-1"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+              </svg>
+              Quick Log Wear
+            </Button>
+          </Link>
           
           <div className="flex space-x-2">
             <Link href={`/items/${item.id}`}>

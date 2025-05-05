@@ -121,3 +121,14 @@ export function getWearStatus(lastWorn: string | null, wearCount: number): {
     };
   }
 }
+
+/**
+ * Generate a quick wear URL for an item
+ * @param itemId The ID of the item
+ * @param baseUrl Optional base URL (defaults to window.location.origin)
+ * @returns A URL that can be used to quickly log a wear for an item
+ */
+export function getQuickWearUrl(itemId: number | string, baseUrl?: string): string {
+  const base = baseUrl || (typeof window !== 'undefined' ? window.location.origin : '');
+  return `${base}/wear?id=${itemId}`;
+}

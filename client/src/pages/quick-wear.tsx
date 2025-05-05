@@ -40,7 +40,20 @@ export default function QuickWear() {
   // Fetch and log the wear in one step
   const { data, isLoading, error } = useQuery<WearResponse>({
     queryKey: ["/api/wear", itemId],
-    enabled: !!itemId
+    queryFn: async () => {
+      if (!itemId) throw new Error("No item ID provided");
+      const res = await fetch(`/api/wear/${itemId}`, {
+        method: 'POST',
+      });
+      
+      if (!res.ok) {
+        throw new Error(`Failed to log wear: ${res.status}`);
+      }
+      
+      return res.json();
+    },
+    enabled: !!itemId,
+    retry: 1
   });
   
   // Handle success and error cases
