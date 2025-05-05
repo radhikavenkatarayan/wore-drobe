@@ -323,9 +323,9 @@ export default function WardrobePlanner() {
           
           <Card>
             <CardHeader>
-              <CardTitle>Wardrobe Room</CardTitle>
+              <CardTitle>Virtual Wardrobe Layout</CardTitle>
               <CardDescription>
-                Drag and drop furniture and clothing items to arrange your wardrobe
+                Drag and drop storage furniture and clothing items to visualize your wardrobe organization
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -349,16 +349,16 @@ export default function WardrobePlanner() {
         <div className="lg:col-span-1">
           <Card>
             <CardHeader>
-              <CardTitle>Add Items</CardTitle>
+              <CardTitle>Add to Layout</CardTitle>
               <CardDescription>
-                Add furniture and clothing items to your wardrobe layout
+                Add storage furniture and clothing items to your wardrobe layout
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Tabs defaultValue="furniture" onValueChange={setActiveTab} value={activeTab}>
                 <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="furniture">Furniture</TabsTrigger>
-                  <TabsTrigger value="clothing">Clothing</TabsTrigger>
+                  <TabsTrigger value="furniture">Storage Items</TabsTrigger>
+                  <TabsTrigger value="clothing">Clothing Items</TabsTrigger>
                 </TabsList>
                 <TabsContent value="furniture" className="pt-4">
                   <FurniturePalette onAddFurniture={handleAddFurniture} />

@@ -38,18 +38,18 @@ export function ClothingItemsList({ items, onAddItem }: ClothingItemsListProps) 
   // Get a color based on item category
   const getCategoryColor = (categoryName: string) => {
     const colors: {[key: string]: string} = {
-      'Tops': '#e57373', // Red
-      'Bottoms': '#64b5f6', // Blue
-      'Outerwear': '#81c784', // Green
-      'Shoes': '#ffd54f', // Yellow
-      'Accessories': '#9575cd', // Purple
-      'Dress': '#f06292', // Pink
-      'Skirt': '#7986cb', // Indigo
-      'Activewear': '#4fc3f7', // Light Blue
-      'Loungewear': '#4db6ac', // Teal
-      'Sarees': '#ff8a65', // Orange
-      'Salwar Kurta': '#ba68c8', // Purple
-      'Nightwear': '#9e9e9e', // Grey
+      'Tops': '#f44336', // Bright Red
+      'Bottoms': '#2196f3', // Bright Blue
+      'Outerwear': '#4caf50', // Bright Green
+      'Shoes': '#ffc107', // Bright Yellow
+      'Accessories': '#9c27b0', // Bright Purple
+      'Dress': '#e91e63', // Bright Pink
+      'Skirt': '#3f51b5', // Bright Indigo
+      'Activewear': '#03a9f4', // Bright Light Blue
+      'Loungewear': '#009688', // Bright Teal
+      'Sarees': '#ff5722', // Bright Orange
+      'Salwar Kurta': '#673ab7', // Bright Deep Purple
+      'Nightwear': '#607d8b', // Bright Blue Grey
     };
     
     return colors[categoryName] || '#a0a0a0';
@@ -94,13 +94,15 @@ export function ClothingItemsList({ items, onAddItem }: ClothingItemsListProps) 
             {filteredItems.map((item) => (
               <div 
                 key={item.id} 
-                className="p-2 border rounded-md flex items-center justify-between hover:bg-gray-50 transition-colors"
+                className="p-3 border rounded-md flex items-center justify-between hover:bg-gray-50 transition-colors mb-2"
               >
-                <div className="flex items-center">
+                <div className="flex items-center flex-1">
                   <div 
-                    className="w-6 h-6 rounded-md mr-2"
+                    className="w-10 h-10 rounded-md mr-3 flex items-center justify-center text-white"
                     style={{ backgroundColor: getCategoryColor(item.category.name) }}
-                  />
+                  >
+                    {item.name.substring(0, 1).toUpperCase()}
+                  </div>
                   <div>
                     <div className="font-medium">{item.name}</div>
                     <div className="text-xs text-gray-500">{item.category.name}</div>
@@ -108,10 +110,11 @@ export function ClothingItemsList({ items, onAddItem }: ClothingItemsListProps) 
                 </div>
                 <Button 
                   size="sm" 
-                  variant="ghost" 
+                  variant="outline"
+                  className="ml-2 min-w-[80px]"
                   onClick={() => onAddItem(item.id)}
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-4 w-4 mr-1" /> Add
                 </Button>
               </div>
             ))}
