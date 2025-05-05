@@ -320,14 +320,19 @@ export default function ProfilePage() {
             <Separator />
             <CardContent className="pt-6">
               <div className="flex flex-col items-center space-y-4">
-                <Avatar className="h-32 w-32">
-                  <AvatarImage src={(user as any).profileImageUrl ? `/uploads/${(user as any).profileImageUrl}` : undefined} alt={user.username} />
-                  <AvatarFallback className="text-2xl">
-                    {user.firstName && user.lastName 
-                      ? `${user.firstName[0]}${user.lastName[0]}` 
-                      : user.username.slice(0, 2).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <div className="relative rounded-full overflow-hidden h-32 w-32">
+                  <Avatar className="h-full w-full">
+                    <AvatarImage 
+                      src={(user as any).profileImageUrl ? `/uploads/${(user as any).profileImageUrl}` : undefined} 
+                      alt={user.username}
+                    />
+                    <AvatarFallback className="text-2xl">
+                      {user.firstName && user.lastName 
+                        ? `${user.firstName[0]}${user.lastName[0]}` 
+                        : user.username.slice(0, 2).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </div>
                 
                 <input
                   type="file"
