@@ -153,6 +153,45 @@ export function setupAuth(app: Express) {
     res.json(userWithoutPassword);
   });
 
+  // Profile update route
+  app.patch("/api/user/profile", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Not logged in" });
+    }
+
+    try {
+      const { username, email, firstName, lastName } = req.body;
+      const userId = req.user!.id;
+
+      // Check if username is already taken by another user
+      if (username !== req.user!.username) {
+        const existingUser = await storage.getUserByUsername(username);
+        if (existingUser && existingUser.id !== userId) {
+          return res.status(400).json({ message: "Username already exists" });
+        }
+      }
+
+      // Update user profile
+      const updatedUser = await storage.updateUserProfile(userId, {
+        username,
+        email,
+        firstName: firstName || null,
+        lastName: lastName || null,
+      });
+
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Remove password from response
+      const { password, ...userWithoutPassword } = updatedUser;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
   /**
    * Middleware to check if a user is authenticated
    */
