@@ -381,6 +381,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+
+  
   app.get(`${apiPrefix}/analytics/category-stats`, async (req, res) => {
     try {
       const categoryStats = await storage.getCategoryStats();
@@ -425,7 +427,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.get(`${apiPrefix}/analytics/not-worn`, async (req, res) => {
     try {
-      const days = req.query.days ? parseInt(req.query.days as string) : 60;
+      const days = req.query.days ? parseInt(req.query.days as string) : 30; // Default to 30 days
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
       const notWorn = await storage.getItemsNotWornInDays(days, limit);
       return res.json(notWorn);
