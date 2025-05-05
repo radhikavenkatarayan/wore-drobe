@@ -57,12 +57,14 @@ async function seed() {
       console.log("All categories already exist, no new categories to add.");
     }
     
-    // Check if items already exist
-    const existingItems = await db.query.items.findMany();
+    // Delete existing items and their wear logs for reseeding
+    console.log("Deleting existing wear logs and items for reseeding...");
+    await db.delete(schema.wears);
+    await db.delete(schema.items);
     
-    // Only seed items if none exist
-    if (existingItems.length === 0) {
-      console.log("Seeding sample items...");
+    // Now we can seed fresh items
+    console.log("Preparing to seed new items...");
+    console.log("Seeding sample items...");
       
       // Get category IDs for reference
       const categories = await db.query.categories.findMany();
@@ -73,60 +75,64 @@ async function seed() {
         return;
       }
       
+      // Import material and acquisition enums for type-safety
+      const { materialEnum, acquisitionEnum } = schema;
+      
       const itemsData = [
         {
-          name: "Blue Oxford Shirt",
-          categoryId: categoryMap.get("Tops") || categories[0].id,
-          color: "Blue",
-          brand: "J.Crew",
-          cost: "45.00",
-          purchaseDate: new Date("2023-01-15"),
-          notes: "Classic button-down oxford"
+          name: "Bandini Kurta",
+          categoryId: categoryMap.get("Salwar Kurta") || categories[0].id,
+          color: "Maroon",
+          brand: "Biba",
+          cost: "1200.00",
+          purchaseDate: new Date("2023-02-15"),
+          materialType: materialEnum.enumValues[0], // cotton
+          acquisitionType: acquisitionEnum.enumValues[0], // new
+          notes: "Embroidered festive wear"
         },
         {
-          name: "Black Jeans",
-          categoryId: categoryMap.get("Bottoms") || categories[0].id,
-          color: "Black",
-          brand: "Levi's",
-          cost: "60.00",
-          purchaseDate: new Date("2023-02-10"),
-          notes: "Slim fit 511"
+          name: "Bengal Cotton Saree",
+          categoryId: categoryMap.get("Sarees") || categories[0].id,
+          color: "White with Red Border",
+          brand: "Tant",
+          cost: "2500.00",
+          purchaseDate: new Date("2023-01-10"),
+          materialType: materialEnum.enumValues[0], // cotton
+          acquisitionType: acquisitionEnum.enumValues[4], // handmade
+          notes: "Traditional handloom saree"
         },
         {
-          name: "Brown Leather Boots",
-          categoryId: categoryMap.get("Shoes") || categories[0].id,
-          color: "Brown",
-          brand: "Clarks",
-          cost: "120.00",
-          purchaseDate: new Date("2022-11-05"),
-          notes: "Desert boots, genuine leather"
+          name: "Pleated Midi Skirt",
+          categoryId: categoryMap.get("Skirt") || categories[0].id,
+          color: "Navy Blue",
+          brand: "Marks & Spencer",
+          cost: "1800.00",
+          purchaseDate: new Date("2023-03-20"),
+          materialType: materialEnum.enumValues[1], // polyester
+          acquisitionType: acquisitionEnum.enumValues[0], // new
+          notes: "Office wear"
         },
         {
-          name: "Gray Blazer",
-          categoryId: categoryMap.get("Outerwear") || categories[0].id,
-          color: "Gray",
-          brand: "H&M",
-          cost: "120.00",
-          purchaseDate: new Date("2023-05-20"),
-          notes: "Formal wear"
-        },
-        {
-          name: "Striped Sweater",
-          categoryId: categoryMap.get("Tops") || categories[0].id,
-          color: "Navy/White",
-          brand: "Gap",
-          cost: "45.00",
+          name: "Red backless dress",
+          categoryId: categoryMap.get("Dress") || categories[0].id,
+          color: "Red",
+          brand: "Zara",
+          cost: "2200.00",
           purchaseDate: new Date("2023-04-15"),
-          notes: "Winter casual wear"
+          materialType: materialEnum.enumValues[3], // silk
+          acquisitionType: acquisitionEnum.enumValues[0], // new
+          notes: "Party wear"
         },
         {
-          name: "White Sneakers",
-          categoryId: categoryMap.get("Shoes") || categories[0].id,
-          color: "White",
-          brand: "Adidas",
-          cost: "80.00",
-          purchaseDate: new Date("2023-03-10"),
-          notes: "Casual everyday sneakers"
+          name: "Black Jogger Pants",
+          categoryId: categoryMap.get("Activewear") || categories[0].id,
+          color: "Black",
+          brand: "Nike",
+          cost: "1500.00",
+          purchaseDate: new Date("2023-03-05"),
+          materialType: materialEnum.enumValues[7], // synthetic
+          acquisitionType: acquisitionEnum.enumValues[0], // new
+          notes: "Workout and casual wear"
         }
       ];
       
@@ -158,87 +164,67 @@ async function seed() {
       
       // Get the IDs of the inserted items
       if (insertedItems && insertedItems.length > 0) {
-        const blueShirtId = insertedItems[0]?.id;
-        const blackJeansId = insertedItems[1]?.id;
-        const brownBootsId = insertedItems[2]?.id;
-        const grayBlazerId = insertedItems[3]?.id;
-        const stripedSweaterId = insertedItems[4]?.id;
-        const whiteSneakersId = insertedItems[5]?.id;
+        const kurta = insertedItems[0]?.id;
+        const saree = insertedItems[1]?.id;
+        const skirt = insertedItems[2]?.id;
+        const dress = insertedItems[3]?.id;
+        const joggers = insertedItems[4]?.id;
         
         const wearsData = [];
         
-        // Blue Oxford Shirt - worn 12 times
-        for (let i = 0; i < 12; i++) {
+        // Bandini Kurta - worn 8 times
+        for (let i = 0; i < 8; i++) {
           const date = new Date(today);
           date.setDate(today.getDate() - (i * 7)); // Every week
           wearsData.push({
-            itemId: blueShirtId,
+            itemId: kurta,
             date,
-            notes: i === 0 ? "Wore to work" : undefined
+            notes: i === 0 ? "Family gathering" : i === 1 ? "Dinner with friends" : undefined
           });
         }
         
-        // Black Jeans - worn 18 times
-        for (let i = 0; i < 18; i++) {
-          const date = new Date(today);
-          date.setDate(today.getDate() - (i * 5)); // Every 5 days
-          wearsData.push({
-            itemId: blackJeansId,
-            date,
-            notes: i === 0 ? "Casual Friday" : undefined
-          });
-        }
+        // Bengal Cotton Saree - worn 1 time (not worn recently)
+        const sareeDate = new Date(threeMonthsAgo);
+        sareeDate.setDate(sareeDate.getDate() - 10);
+        wearsData.push({
+          itemId: saree,
+          date: sareeDate,
+          notes: "Traditional ceremony"
+        });
         
-        // Brown Leather Boots - worn 8 times
-        for (let i = 0; i < 8; i++) {
+        // Pleated Midi Skirt - worn 6 times
+        for (let i = 0; i < 6; i++) {
           const date = new Date(today);
           date.setDate(today.getDate() - (i * 10)); // Every 10 days
           wearsData.push({
-            itemId: brownBootsId,
+            itemId: skirt,
             date,
-            notes: i === 0 ? "Dinner outing" : undefined
+            notes: i === 0 ? "Office meeting" : i === 1 ? "Business lunch" : undefined
           });
         }
         
-        // Gray Blazer - worn 1 time
+        // Red backless dress - worn 2 times
         wearsData.push({
-          itemId: grayBlazerId,
-          date: threeMonthsAgo,
-          notes: "Job interview"
-        });
-        
-        // Striped Sweater - worn 2 times
-        wearsData.push({
-          itemId: stripedSweaterId,
+          itemId: dress,
           date: oneMonthAgo,
-          notes: "Weekend trip"
+          notes: "Birthday party"
         });
         wearsData.push({
-          itemId: stripedSweaterId,
-          date: twoMonthsAgo,
-          notes: "Coffee with friends"
+          itemId: dress,
+          date: threeDaysAgo,
+          notes: "Dinner date"
         });
         
-        // White Sneakers - worn 3 times
-        wearsData.push({
-          itemId: whiteSneakersId,
-          date: twoMonthsAgo,
-          notes: "Shopping trip"
-        });
-        const parkWalkDate = new Date(oneMonthAgo);
-        parkWalkDate.setDate(parkWalkDate.getDate() - 5);
-        wearsData.push({
-          itemId: whiteSneakersId,
-          date: parkWalkDate,
-          notes: "Park walk"
-        });
-        const casualDayDate = new Date(oneMonthAgo);
-        casualDayDate.setDate(casualDayDate.getDate() - 10);
-        wearsData.push({
-          itemId: whiteSneakersId,
-          date: casualDayDate,
-          notes: "Casual day"
-        });
+        // Black Jogger Pants - worn 14 times (frequently worn)
+        for (let i = 0; i < 14; i++) {
+          const date = new Date(today);
+          date.setDate(today.getDate() - (i * 4)); // Every 4 days
+          wearsData.push({
+            itemId: joggers,
+            date,
+            notes: i === 0 ? "Morning run" : i === 1 ? "Gym workout" : i === 2 ? "Casual errands" : undefined
+          });
+        }
         
         await db.insert(schema.wears).values(wearsData);
         console.log("Wear logs seeded successfully!");
