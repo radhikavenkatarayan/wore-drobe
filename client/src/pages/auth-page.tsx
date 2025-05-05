@@ -82,12 +82,12 @@ export default function AuthPage() {
           >
             <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />
           </svg>
-          Wardrobe Wizard
+          Wore-drobe
         </div>
         <div className="relative z-20 mt-auto">
           <blockquote className="space-y-2">
             <p className="text-lg">
-              &ldquo;Wardrobe Wizard helps me track what I wear, organize my closet, and make better fashion choices. It's like having a personal stylist in my pocket!&rdquo;
+              &ldquo;Wore-drobe helps me track what I wear, organize my closet, and make more sustainable fashion choices. It's like having a mindful fashion assistant in my pocket!&rdquo;
             </p>
             <footer className="text-sm">Sofia Davis</footer>
           </blockquote>
@@ -96,9 +96,9 @@ export default function AuthPage() {
       <div className="lg:p-8">
         <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
           <div className="flex flex-col space-y-2 text-center">
-            <h1 className="text-2xl font-semibold tracking-tight">Welcome to Wardrobe Wizard</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">Welcome to Wore-drobe</h1>
             <p className="text-sm text-muted-foreground">
-              Track your clothing, analyze your wardrobe, and make sustainable fashion choices
+              Track what you wear. Love what you own. Mindful fashion starts here.
             </p>
           </div>
           <Tabs defaultValue="login" className="w-full">

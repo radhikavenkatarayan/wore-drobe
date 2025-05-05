@@ -1,6 +1,8 @@
 import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Category } from "@shared/schema";
+import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
 
 interface SidebarProps {
   mobileMenuOpen: boolean;
@@ -9,6 +11,7 @@ interface SidebarProps {
 
 export function Sidebar({ mobileMenuOpen, setMobileMenuOpen }: SidebarProps) {
   const [location] = useLocation();
+  const { user, logoutMutation } = useAuth();
   
   const { data: categories } = useQuery<Category[]>({ 
     queryKey: ['/api/categories'] 
@@ -18,13 +21,18 @@ export function Sidebar({ mobileMenuOpen, setMobileMenuOpen }: SidebarProps) {
     setMobileMenuOpen(false);
   };
   
+  const handleLogout = () => {
+    logoutMutation.mutate();
+    closeMenu();
+  };
+  
   const sidebarClasses = `bg-white border-r border-gray-200 w-full md:w-64 flex-shrink-0 md:h-screen 
     overflow-y-auto shadow-sm ${mobileMenuOpen ? 'fixed inset-0 z-40' : 'hidden md:block'}`;
 
   return (
     <div className={sidebarClasses}>
       <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-        <h1 className="text-xl font-bold text-gray-800">Wardrobe Tracker</h1>
+        <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Wore-drobe</h1>
         <button
           className="md:hidden text-gray-500 hover:text-gray-600"
           onClick={closeMenu}
@@ -139,6 +147,26 @@ export function Sidebar({ mobileMenuOpen, setMobileMenuOpen }: SidebarProps) {
                   {category.name}
                 </Link>
               ))}
+            </div>
+          </div>
+        )}
+        
+        {user && (
+          <div className="mt-8 border-t pt-4">
+            <div className="px-3 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-900">{user.firstName || user.username}</p>
+                <p className="text-xs text-gray-500">{user.email}</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleLogout}
+                disabled={logoutMutation.isPending}
+                className="text-red-500 hover:text-red-700 hover:bg-red-50"
+              >
+                {logoutMutation.isPending ? "Logging out..." : "Log out"}
+              </Button>
             </div>
           </div>
         )}

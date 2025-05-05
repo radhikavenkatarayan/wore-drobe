@@ -35,7 +35,7 @@ function Router() {
           <div className="flex-1 overflow-auto">
             {/* Mobile Header */}
             <div className="md:hidden bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-              <h1 className="text-lg font-bold text-gray-800">Wore-drobe</h1>
+              <h1 className="text-lg font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Wore-drobe</h1>
               <button 
                 type="button" 
                 className="text-gray-500 hover:text-gray-600"
