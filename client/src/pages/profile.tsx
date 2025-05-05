@@ -29,6 +29,7 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
+  const isMobile = useMobile();
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -69,8 +70,6 @@ export default function ProfilePage() {
   const onSubmit = (data: ProfileFormValues) => {
     updateProfileMutation.mutate(data);
   };
-
-  const isMobile = useMobile();
   
   if (!user) {
     return (
@@ -90,11 +89,14 @@ export default function ProfilePage() {
           <UserCircle className="h-8 w-8 text-primary" />
           <h1 className="text-3xl font-bold">Your Profile</h1>
         </div>
-        <p className="text-muted-foreground max-w-2xl">Manage your personal information and account settings. Keep your profile updated to get the most out of your wardrobe tracking experience.</p>
+        <p className="text-muted-foreground max-w-2xl">
+          Manage your personal information and account settings. Keep your profile updated to get the most out of your wardrobe tracking experience.
+        </p>
         <Separator className="mt-6" />
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-5 gap-8 max-w-6xl">
+        {/* Personal Information Card */}
         <div className="md:col-span-3 space-y-6">
           <Card>
             <CardHeader className="pb-3">
@@ -109,45 +111,16 @@ export default function ProfilePage() {
             <Separator />
             <CardContent className="pt-6">
               {isEditing ? (
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                  <FormField
-                    control={form.control}
-                    name="username"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Username</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email</FormLabel>
-                        <FormControl>
-                          <Input type="email" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <div className="grid grid-cols-2 gap-4">
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                     <FormField
                       control={form.control}
-                      name="firstName"
+                      name="username"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>First Name</FormLabel>
+                          <FormLabel>Username</FormLabel>
                           <FormControl>
-                            <Input {...field} value={field.value || ""} />
+                            <Input {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -156,103 +129,163 @@ export default function ProfilePage() {
                     
                     <FormField
                       control={form.control}
-                      name="lastName"
+                      name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Last Name</FormLabel>
+                          <FormLabel>Email</FormLabel>
                           <FormControl>
-                            <Input {...field} value={field.value || ""} />
+                            <Input type="email" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="firstName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>First Name</FormLabel>
+                            <FormControl>
+                              <Input {...field} value={field.value || ""} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="lastName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Last Name</FormLabel>
+                            <FormControl>
+                              <Input {...field} value={field.value || ""} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    
+                    <div className="flex space-x-2 pt-4">
+                      <Button 
+                        type="submit" 
+                        disabled={updateProfileMutation.isPending}
+                      >
+                        {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
+                      </Button>
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        onClick={() => setIsEditing(false)}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </form>
+                </Form>
+              ) : (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <User className="h-4 w-4 text-muted-foreground" />
+                        <Label className="text-sm text-muted-foreground">Username</Label>
+                      </div>
+                      <p className="font-medium">{user.username}</p>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Mail className="h-4 w-4 text-muted-foreground" />
+                        <Label className="text-sm text-muted-foreground">Email</Label>
+                      </div>
+                      <p className="font-medium">{user.email}</p>
+                    </div>
                   </div>
                   
-                  <div className="flex space-x-2 pt-4">
-                    <Button 
-                      type="submit" 
-                      disabled={updateProfileMutation.isPending}
-                    >
-                      {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
-                    </Button>
-                    <Button 
-                      type="button" 
-                      variant="outline" 
-                      onClick={() => setIsEditing(false)}
-                    >
-                      Cancel
+                  <Separator className="my-2" />
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label className="text-sm text-muted-foreground">First Name</Label>
+                      <p className="font-medium">{user.firstName || "-"}</p>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label className="text-sm text-muted-foreground">Last Name</Label>
+                      <p className="font-medium">{user.lastName || "-"}</p>
+                    </div>
+                  </div>
+                  
+                  <div className="pt-4">
+                    <Button onClick={() => setIsEditing(true)} className="gap-2">
+                      <User className="h-4 w-4" />
+                      Edit Profile
                     </Button>
                   </div>
-                </form>
-              </Form>
-            ) : (
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Account Cards Section */}
+        <div className="md:col-span-2 space-y-6">
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex items-center gap-2">
+                <Clock className="h-5 w-5 text-primary" />
+                <CardTitle>Account Information</CardTitle>
+              </div>
+              <CardDescription>
+                Details about your account
+              </CardDescription>
+            </CardHeader>
+            <Separator />
+            <CardContent className="pt-6">
               <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <User className="h-4 w-4 text-muted-foreground" />
-                      <Label className="text-sm text-muted-foreground">Username</Label>
-                    </div>
-                    <p className="font-medium">{user.username}</p>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <UserPlus className="h-4 w-4 text-muted-foreground" />
+                    <Label className="text-sm text-muted-foreground">Member Since</Label>
                   </div>
-                  
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <Mail className="h-4 w-4 text-muted-foreground" />
-                      <Label className="text-sm text-muted-foreground">Email</Label>
-                    </div>
-                    <p className="font-medium">{user.email}</p>
-                  </div>
-                </div>
-                
-                <Separator className="my-2" />
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label className="text-sm text-muted-foreground">First Name</Label>
-                    <p className="font-medium">{user.firstName || "-"}</p>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label className="text-sm text-muted-foreground">Last Name</Label>
-                    <p className="font-medium">{user.lastName || "-"}</p>
-                  </div>
-                </div>
-                
-                <div className="pt-4">
-                  <Button onClick={() => setIsEditing(true)} className="gap-2">
-                    <User className="h-4 w-4" />
-                    Edit Profile
-                  </Button>
+                  <p className="font-medium">
+                    {new Date(user.createdAt).toLocaleDateString(undefined, {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric"
+                    })}
+                  </p>
                 </div>
               </div>
-            )}
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader>
-            <CardTitle>Account</CardTitle>
-            <CardDescription>
-              Manage your account settings
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div>
-                <Label className="text-sm text-muted-foreground">Member Since</Label>
-                <p className="font-medium">
-                  {new Date(user.createdAt).toLocaleDateString(undefined, {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric"
-                  })}
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex items-center gap-2">
+                <Key className="h-5 w-5 text-primary" />
+                <CardTitle>Security</CardTitle>
+              </div>
+              <CardDescription>
+                Manage your account security
+              </CardDescription>
+            </CardHeader>
+            <Separator />
+            <CardContent className="pt-6">
+              <div className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  Password management will be available in future updates.
                 </p>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

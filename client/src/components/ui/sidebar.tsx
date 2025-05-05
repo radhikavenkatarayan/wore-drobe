@@ -158,6 +158,13 @@ export function Sidebar({ mobileMenuOpen, setMobileMenuOpen }: SidebarProps) {
                 <p className="text-sm font-medium text-gray-900">{user.firstName || user.username}</p>
                 <p className="text-xs text-gray-500">{user.email}</p>
               </div>
+              <Link 
+                href="/profile"
+                onClick={closeMenu}
+                className="text-sm text-primary hover:text-primary-400 mr-2"
+              >
+                Profile
+              </Link>
               <Button
                 variant="ghost"
                 size="sm"

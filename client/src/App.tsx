@@ -17,6 +17,7 @@ import QuickWear from "@/pages/quick-wear";
 import ItemDetail from "@/pages/item-detail";
 import SettingsPage from "@/pages/settings";
 import AuthPage from "@/pages/auth-page";
+import ProfilePage from "@/pages/profile-page";
 import { useState } from "react";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
@@ -56,6 +57,7 @@ function Router() {
               <ProtectedRoute path="/wears" component={LogWear} />
               <ProtectedRoute path="/analytics" component={Analytics} />
               <ProtectedRoute path="/settings" component={SettingsPage} />
+              <ProtectedRoute path="/profile" component={ProfilePage} />
               <ProtectedRoute path="/items/:id/qr" component={ItemQRCode} />
               <ProtectedRoute path="/items/:id" component={ItemDetail} />
               <ProtectedRoute path="/wear" component={QuickWear} />
