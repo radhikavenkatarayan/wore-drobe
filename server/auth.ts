@@ -5,13 +5,22 @@ import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
-import { User } from "@shared/schema";
+import * as schema from "@shared/schema";
 import connectPg from "connect-pg-simple";
 import { pool } from "@db";
 
 declare global {
   namespace Express {
-    interface User extends User {}
+    interface User {
+      id: number;
+      username: string;
+      email: string;
+      password: string;
+      firstName: string | null;
+      lastName: string | null;
+      createdAt: Date;
+      updatedAt: Date;
+    }
   }
 }
 
@@ -111,7 +120,7 @@ export function setupAuth(app: Express) {
 
   // Login route handler
   app.post("/api/login", (req, res, next) => {
-    passport.authenticate("local", (err: Error, user: User, info: any) => {
+    passport.authenticate("local", (err: Error, user: schema.User, info: any) => {
       if (err) return next(err);
       if (!user) return res.status(401).json({ message: info?.message || "Invalid credentials" });
 
@@ -140,7 +149,7 @@ export function setupAuth(app: Express) {
     }
 
     // Remove password from response
-    const { password, ...userWithoutPassword } = req.user as User;
+    const { password, ...userWithoutPassword } = req.user as schema.User;
     res.json(userWithoutPassword);
   });
 
