@@ -55,6 +55,11 @@ export default function Dashboard() {
     queryKey: ['/api/analytics/not-worn', { days: 30 }]
   });
   
+  // Fetch items not worn in 60+ days
+  const { data: notWornIn60Days, isLoading: notWornIn60DaysLoading } = useQuery<NotWornItem[]>({
+    queryKey: ['/api/analytics/not-worn', { days: 60 }]
+  });
+  
   // Check if there are any items in the wardrobe
   const hasItems = !statsLoading && stats?.totalItems && stats.totalItems > 0;
 
@@ -233,7 +238,7 @@ export default function Dashboard() {
           <span className="mr-2">⚠️</span>
           <span>Items Not Worn in 60+ Days</span>
         </h3>
-        {statsLoading || !stats?.notWornItems || stats.notWornItems.length === 0 ? (
+        {notWornIn60DaysLoading || !notWornIn60Days || notWornIn60Days.length === 0 ? (
           <Card className="p-6">
             <div className="text-center py-8">
               <svg
@@ -254,7 +259,7 @@ export default function Dashboard() {
                 No items need attention 👏
               </h3>
               <p className="text-gray-500">
-                {statsLoading 
+                {notWornIn60DaysLoading 
                   ? "Loading your wardrobe data..."
                   : "Amazing job! 🌟 All your items have been worn in the last 60 days."}
               </p>
@@ -262,7 +267,7 @@ export default function Dashboard() {
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {stats.notWornItems.map((item) => (
+            {notWornIn60Days.map((item) => (
               <Card key={item.item.id} className="overflow-hidden">
                 <CardContent className="p-4">
                   <div className="flex items-center gap-3 mb-3">
