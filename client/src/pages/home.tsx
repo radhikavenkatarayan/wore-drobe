@@ -5,8 +5,15 @@ import { DashboardStats } from "@/lib/types";
 import StatCard from "@/components/stat-card";
 import { formatCurrency } from "@/lib/utils";
 import { Settings } from "@shared/schema";
+import { useAuth } from "@/hooks/use-auth";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Card } from "@/components/ui/card";
+
 
 export default function Home() {
+  // Get user data
+  const { user } = useAuth();
+
   // Fetch currency settings
   const { data: settings } = useQuery<Settings>({
     queryKey: ["/api/settings"]
@@ -27,14 +34,32 @@ export default function Home() {
   if (!hasItems && !statsLoading) {
     return (
       <div className="p-6">
-        <div className="mb-6">
-          <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 mb-1">
-            Welcome to Wardrobe Tracker
-          </h2>
-          <p className="text-gray-600">
-            Track your clothing, make sustainable fashion choices, and reduce your environmental footprint
-          </p>
-        </div>
+        {/* User profile welcome section */}
+        <Card className="p-6 mb-6 bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-sm">
+          <div className="flex items-center gap-4">
+            <div className="relative rounded-full overflow-hidden h-16 w-16 md:h-20 md:w-20 shadow-md border-2 border-white">
+              <Avatar className="h-full w-full">
+                <AvatarImage 
+                  src={(user as any)?.profileImageUrl ? `/uploads/${(user as any).profileImageUrl}` : undefined} 
+                  alt={user?.username || ''}
+                />
+                <AvatarFallback className="text-xl">
+                  {user?.firstName && user?.lastName 
+                    ? `${user.firstName[0]}${user.lastName[0]}` 
+                    : user?.username?.slice(0, 2).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+            </div>
+            <div>
+              <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 mb-1">
+                Welcome, {user?.firstName || user?.username}!
+              </h2>
+              <p className="text-gray-600">
+                Track what you wear. Love what you own. Mindful fashion starts here.
+              </p>
+            </div>
+          </div>
+        </Card>
         
         <div className="flex flex-col items-center justify-center min-h-[60vh] p-8 bg-white rounded-lg shadow-sm border border-gray-100">
           <div className="text-8xl mb-6">🧵</div>
@@ -73,14 +98,32 @@ export default function Home() {
   // If there are items, show a quick dashboard overview
   return (
     <div className="p-6">
-      <div className="mb-6">
-        <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 mb-1">
-          Welcome to Wardrobe Tracker
-        </h2>
-        <p className="text-gray-600">
-          Track your clothing, make sustainable fashion choices, and reduce your environmental footprint
-        </p>
-      </div>
+      {/* User profile welcome section */}
+      <Card className="p-6 mb-6 bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-sm">
+        <div className="flex items-center gap-4">
+          <div className="relative rounded-full overflow-hidden h-16 w-16 md:h-20 md:w-20 shadow-md border-2 border-white">
+            <Avatar className="h-full w-full">
+              <AvatarImage 
+                src={(user as any)?.profileImageUrl ? `/uploads/${(user as any).profileImageUrl}` : undefined} 
+                alt={user?.username || ''}
+              />
+              <AvatarFallback className="text-xl">
+                {user?.firstName && user?.lastName 
+                  ? `${user.firstName[0]}${user.lastName[0]}` 
+                  : user?.username?.slice(0, 2).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+          </div>
+          <div>
+            <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 mb-1">
+              Welcome, {user?.firstName || user?.username}!
+            </h2>
+            <p className="text-gray-600">
+              Track what you wear. Love what you own. Mindful fashion starts here.
+            </p>
+          </div>
+        </div>
+      </Card>
       
       {/* Quick Stats Overview */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
