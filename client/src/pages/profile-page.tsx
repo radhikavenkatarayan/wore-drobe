@@ -29,6 +29,8 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -65,6 +67,77 @@ export default function ProfilePage() {
       });
     },
   });
+
+  // Handle file upload
+  const uploadProfileImageMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('profileImage', file);
+      
+      const res = await fetch('/api/user/profile/image', {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      });
+      
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || 'Failed to upload image');
+      }
+      
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+      toast({
+        title: 'Profile image updated',
+        description: 'Your profile image has been updated successfully.',
+      });
+      setIsUploading(false);
+    },
+    onError: (error) => {
+      toast({
+        title: 'Upload failed',
+        description: error.message,
+        variant: 'destructive',
+      });
+      setIsUploading(false);
+    },
+  });
+  
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    
+    // Validate file type
+    const fileType = file.type;
+    if (!fileType.startsWith('image/')) {
+      toast({
+        title: 'Invalid file type',
+        description: 'Please select an image file (JPG, PNG, etc.)',
+        variant: 'destructive',
+      });
+      return;
+    }
+    
+    // Validate file size (max 5MB)
+    const fileSize = file.size / 1024 / 1024; // Convert to MB
+    if (fileSize > 5) {
+      toast({
+        title: 'File too large',
+        description: 'Please select an image less than 5MB',
+        variant: 'destructive',
+      });
+      return;
+    }
+    
+    setIsUploading(true);
+    uploadProfileImageMutation.mutate(file);
+  };
+  
+  const triggerFileInput = () => {
+    fileInputRef.current?.click();
+  };
 
   const onSubmit = (data: ProfileFormValues) => {
     updateProfileMutation.mutate(data);
@@ -233,6 +306,60 @@ export default function ProfilePage() {
         </div>
 
         <div className="space-y-6">
+          {/* Profile Image Card */}
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex items-center gap-2">
+                <UserCircle className="h-5 w-5 text-primary" />
+                <CardTitle>Profile Picture</CardTitle>
+              </div>
+              <CardDescription>
+                Upload or update your profile image
+              </CardDescription>
+            </CardHeader>
+            <Separator />
+            <CardContent className="pt-6">
+              <div className="flex flex-col items-center space-y-4">
+                <Avatar className="h-32 w-32">
+                  <AvatarImage src={(user as any).profileImageUrl ? `/uploads/${(user as any).profileImageUrl}` : undefined} alt={user.username} />
+                  <AvatarFallback className="text-2xl">
+                    {user.firstName && user.lastName 
+                      ? `${user.firstName[0]}${user.lastName[0]}` 
+                      : user.username.slice(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileUpload}
+                  accept="image/*"
+                  className="hidden"
+                />
+                
+                <Button 
+                  onClick={triggerFileInput} 
+                  variant="outline" 
+                  className="gap-2"
+                  disabled={isUploading}
+                >
+                  {isUploading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Uploading...
+                    </>
+                  ) : (
+                    <>
+                      <Camera className="h-4 w-4" />
+                      Change Picture
+                    </>
+                  )}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Account Card */}
           <Card>
             <CardHeader className="pb-3">
               <div className="flex items-center gap-2">
