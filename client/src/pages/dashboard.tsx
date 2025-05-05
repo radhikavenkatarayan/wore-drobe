@@ -6,6 +6,7 @@ import ChartCard from "@/components/chart-card";
 import ItemListCard from "@/components/item-list-card";
 import SwitchableChart from "@/components/switchable-chart";
 import AIInsightsCard from "@/components/ai-insights-card";
+import NotWornItemsCard from "@/components/not-worn-items-card";
 import { DashboardStats, CategoryStats, WearSummary, RecentlyWornItem, LeastWornItem, MostWornItem, NotWornItem } from "@/lib/types";
 import { Settings } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -47,6 +48,11 @@ export default function Dashboard() {
   // Fetch least worn items
   const { data: leastWorn, isLoading: leastWornLoading } = useQuery<LeastWornItem[]>({
     queryKey: ['/api/analytics/least-worn']
+  });
+  
+  // Fetch items not worn in 30 days
+  const { data: notWornItems, isLoading: notWornItemsLoading } = useQuery<NotWornItem[]>({
+    queryKey: ['/api/analytics/not-worn', { days: 30 }]
   });
   
   // Check if there are any items in the wardrobe
@@ -297,6 +303,16 @@ export default function Dashboard() {
             ))}
           </div>
         )}
+      </div>
+
+      {/* Items Not Worn in 30 Days */}
+      <div className="mb-8">
+        <NotWornItemsCard
+          title="Items Not Worn in 30 Days"
+          items={notWornItems}
+          days={30}
+          isLoading={notWornItemsLoading}
+        />
       </div>
 
       {/* Smart Insights & Recently Worn Items */}
