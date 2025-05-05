@@ -178,40 +178,6 @@ export type WearCreate = z.infer<typeof wearCreateSchema>;
 export type WearWithItem = Wear & { item: Item };
 
 // Settings schemas
-// Wardrobe Layout Schema
-export const wardrobeLayouts = pgTable("wardrobe_layouts", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").references(() => users.id).notNull(),
-  name: text("name").notNull(),
-  description: text("description"),
-  layoutData: text("layout_data").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull()
-});
-
-export const wardrobeLayoutsRelations = relations(wardrobeLayouts, ({ one }) => ({
-  user: one(users, { fields: [wardrobeLayouts.userId], references: [users.id] })
-}));
-
-export const wardrobeLayoutInsertSchema = createInsertSchema(wardrobeLayouts);
-
-// Custom schema for validation with the exact layout format
-export const wardrobeLayoutValidationSchema = z.object({
-  userId: z.number().positive(),
-  name: z.string().min(1, "Layout name is required"),
-  description: z.string().optional().nullable(),
-  layoutData: z.string().transform((str) => {
-    try {
-      const parsed = JSON.parse(str);
-      return str;
-    } catch (e) {
-      throw new Error("Invalid JSON data for layout");
-    }
-  }),
-});
-
-export type WardrobeLayout = typeof wardrobeLayouts.$inferSelect;
-export type WardrobeLayoutInsert = z.infer<typeof wardrobeLayoutInsertSchema>;
 
 export const settingsInsertSchema = createInsertSchema(settings);
 export type SettingsInsert = z.infer<typeof settingsInsertSchema>;
