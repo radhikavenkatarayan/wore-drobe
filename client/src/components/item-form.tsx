@@ -70,10 +70,10 @@ export function ItemForm({
   
   return (
     <Card>
-      <CardContent className="p-6">
+      <CardContent className="p-4 md:p-6">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 md:space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
               <FormField
                 control={form.control}
                 name="name"
@@ -105,11 +105,23 @@ export function ItemForm({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {categories?.map((category) => (
-                          <SelectItem key={category.id} value={category.id.toString()}>
-                            {category.name}
-                          </SelectItem>
-                        ))}
+                        {categories
+                          ?.sort((a, b) => {
+                            // Priority order for better UX
+                            const priority = ['Tops', 'Bottoms', 'Dress', 'Outerwear', 'Footwear', 'Accessories', 'Activewear', 'Loungewear', 'Nightwear'];
+                            const aIndex = priority.indexOf(a.name);
+                            const bIndex = priority.indexOf(b.name);
+                            if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
+                            if (aIndex !== -1) return -1;
+                            if (bIndex !== -1) return 1;
+                            return a.name.localeCompare(b.name);
+                          })
+                          .map((category) => (
+                            <SelectItem key={category.id} value={category.id.toString()}>
+                              {category.name}
+                            </SelectItem>
+                          ))
+                        }
                       </SelectContent>
                     </Select>
                     <FormMessage />
