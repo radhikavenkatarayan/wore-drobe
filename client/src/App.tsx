@@ -61,6 +61,7 @@ function Router() {
               <Route path="/profile" component={ProfilePage} />
               <Route path="/items/:id/qr" component={ItemQRCode} />
               <Route path="/items/:id" component={ItemDetail} />
+              <Route path="/quick-wear/:id" component={QuickWear} />
               <Route path="/wear" component={QuickWear} />
               <Route path="/wear-success" component={WearSuccess} />
 

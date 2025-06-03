@@ -89,7 +89,7 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
   let statusText = "";
   
   if (wearCount === 0) {
-    statusClass = "bg-red-50";
+    statusClass = "bg-blue-50";
     statusText = "Never worn";
   } else if (lastWorn) {
     const lastWornDate = new Date(lastWorn);
@@ -100,10 +100,10 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
     oneMonthAgo.setMonth(now.getMonth() - 1);
     
     if (lastWornDate < threeMonthsAgo) {
-      statusClass = "bg-red-50";
+      statusClass = "bg-blue-100";
       statusText = "Last worn 3+ months ago";
     } else if (lastWornDate < oneMonthAgo) {
-      statusClass = "bg-amber-50";
+      statusClass = "bg-blue-75";
       statusText = "Last worn 1+ month ago";
     } else {
       statusText = formatDateRelative(lastWorn);
@@ -121,7 +121,7 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
           </div>
           <div className="flex items-start gap-2">
             {item.cost && !wearsLoading && (
-              <Badge variant="outline" className={`${wearCount > 0 ? 'bg-green-50 text-green-700 border-green-200' : 'bg-orange-50 text-orange-700 border-orange-200'}`}>
+              <Badge variant="outline" className={`${wearCount > 0 ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-blue-100 text-blue-800 border-blue-300'}`}>
                 {wearCount > 0 
                   ? `${currencySymbol}${(parseFloat(item.cost as any) / wearCount).toFixed(0)}/wear`
                   : 'Never worn'
@@ -197,7 +197,7 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
           </div>
           
           {statusText && (
-            <Badge variant="outline" className={`mt-1 ${statusClass === "bg-red-50" ? "text-red-600 border-red-200" : statusClass === "bg-amber-50" ? "text-amber-600 border-amber-200" : "text-gray-600"}`}>
+            <Badge variant="outline" className={`mt-1 ${statusClass === "bg-blue-50" ? "text-blue-600 border-blue-200" : statusClass === "bg-blue-100" ? "text-blue-700 border-blue-300" : "text-gray-600"}`}>
               {statusText}
             </Badge>
           )}
@@ -214,7 +214,7 @@ export default function ItemCard({ item, onDelete, onEdit, onLogWear }: ItemCard
             <Button
               variant="default"
               size="sm"
-              className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-1"
+              className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />

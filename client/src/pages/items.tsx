@@ -32,6 +32,8 @@ export default function Items() {
   const [categoryFilter, setCategoryFilter] = useState<string>(urlCategoryId || "all");
   const [sortOption, setSortOption] = useState<string>("name-asc");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [wearStatusFilter, setWearStatusFilter] = useState<string>("all");
+  const [lastWornFilter, setLastWornFilter] = useState<string>("all");
   
   // QR code dialog state
   const [qrDialogOpen, setQrDialogOpen] = useState(false);
@@ -60,6 +62,14 @@ export default function Items() {
     if (wearCount === 0) return parseFloat(item.cost.toString()); // If never worn, return full cost
     return parseFloat(item.cost.toString()) / wearCount;
   };
+
+  // Get last worn date for an item
+  const getLastWornDate = (itemId: number) => {
+    if (!wears) return null;
+    const itemWears = wears.filter(wear => wear.itemId === itemId);
+    if (itemWears.length === 0) return null;
+    return itemWears.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0].date;
+  };
   
   // Fetch items
   const { data: items, isLoading: itemsLoading } = useQuery<Item[]>({
@@ -81,6 +91,51 @@ export default function Items() {
             item.color?.toLowerCase().includes(query) ||
             item.notes?.toLowerCase().includes(query)
         );
+      }
+
+      // Filter by wear status
+      if (wearStatusFilter !== "all") {
+        filtered = filtered.filter(item => {
+          const wearCount = getWearCount(item.id);
+          switch (wearStatusFilter) {
+            case "never-worn":
+              return wearCount === 0;
+            case "worn-once":
+              return wearCount === 1;
+            case "worn-multiple":
+              return wearCount > 1;
+            default:
+              return true;
+          }
+        });
+      }
+
+      // Filter by last worn timeframe
+      if (lastWornFilter !== "all") {
+        filtered = filtered.filter(item => {
+          const lastWorn = getLastWornDate(item.id);
+          if (!lastWorn && lastWornFilter === "never") return true;
+          if (!lastWorn) return false;
+          
+          const lastWornDate = new Date(lastWorn);
+          const now = new Date();
+          const daysDiff = Math.floor((now.getTime() - lastWornDate.getTime()) / (1000 * 60 * 60 * 24));
+          
+          switch (lastWornFilter) {
+            case "last-week":
+              return daysDiff <= 7;
+            case "last-month":
+              return daysDiff <= 30;
+            case "last-3-months":
+              return daysDiff <= 90;
+            case "over-3-months":
+              return daysDiff > 90;
+            case "never":
+              return false; // Already handled above
+            default:
+              return true;
+          }
+        });
       }
       
       // Sort items
@@ -159,7 +214,7 @@ export default function Items() {
       {/* Filters and Controls */}
       <Card className="mb-6">
         <CardContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
               <Input
                 placeholder="Search items..."
@@ -184,6 +239,42 @@ export default function Items() {
                       {category.name}
                     </SelectItem>
                   ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Select
+                value={wearStatusFilter}
+                onValueChange={setWearStatusFilter}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Wear Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Items</SelectItem>
+                  <SelectItem value="never-worn">Never Worn</SelectItem>
+                  <SelectItem value="worn-once">Worn Once</SelectItem>
+                  <SelectItem value="worn-multiple">Worn Multiple Times</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Select
+                value={lastWornFilter}
+                onValueChange={setLastWornFilter}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Last Worn" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Any Time</SelectItem>
+                  <SelectItem value="last-week">Last Week</SelectItem>
+                  <SelectItem value="last-month">Last Month</SelectItem>
+                  <SelectItem value="last-3-months">Last 3 Months</SelectItem>
+                  <SelectItem value="over-3-months">Over 3 Months Ago</SelectItem>
+                  <SelectItem value="never">Never Worn</SelectItem>
                 </SelectContent>
               </Select>
             </div>

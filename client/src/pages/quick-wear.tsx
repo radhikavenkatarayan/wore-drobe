@@ -1,156 +1,226 @@
-import { useEffect, useState } from "react";
-import { useLocation, useSearch } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useParams, useLocation } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Item } from "@shared/schema";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { queryClient } from "@/lib/queryClient";
+import { Badge } from "@/components/ui/badge";
+import { formatCurrency, getCurrencySettings } from "@/lib/utils";
+import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Link } from "wouter";
 
 export default function QuickWear() {
+  const { id } = useParams<{ id: string }>();
   const [, setLocation] = useLocation();
-  const search = useSearch();
   const { toast } = useToast();
-  const [success, setSuccess] = useState<boolean | null>(null);
+  const [currencySymbol, setCurrencySymbol] = useState('$');
+  const [wearLogged, setWearLogged] = useState(false);
   
-  // Extract item ID from query parameters
-  const urlParams = new URLSearchParams(search);
-  const itemId = urlParams.get("id");
-  
-  // Define the response structure
-  interface WearResponse {
-    wear: {
-      id: number;
-      itemId: number;
-      date: string;
-      notes?: string;
-    };
-    item: {
-      id: number;
-      name: string;
-      categoryId: number;
-      category?: {
-        id: number;
-        name: string;
-      };
-    };
-  }
-  
-  // Fetch and log the wear in one step
-  const { data, isLoading, error } = useQuery<WearResponse>({
-    queryKey: ["/api/wear", itemId],
-    queryFn: async () => {
-      if (!itemId) throw new Error("No item ID provided");
-      const res = await fetch(`/api/wear/${itemId}`, {
-        method: 'POST',
-      });
-      
-      if (!res.ok) {
-        throw new Error(`Failed to log wear: ${res.status}`);
-      }
-      
-      return res.json();
-    },
-    enabled: !!itemId,
-    retry: 1
+  // Fetch currency settings
+  useEffect(() => {
+    getCurrencySettings().then(settings => {
+      setCurrencySymbol(settings.symbol);
+    });
+  }, []);
+
+  // Fetch item details
+  const { data: item, isLoading } = useQuery<Item>({
+    queryKey: [`/api/items/${id}`],
+    enabled: !!id
   });
-  
-  // Handle success and error cases
-  useEffect(() => {
-    if (data) {
-      // Invalidate relevant queries to update the UI
-      queryClient.invalidateQueries({ queryKey: ["/api/wears"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/wears", { itemId: parseInt(itemId!) }] });
-      queryClient.invalidateQueries({ queryKey: ["/api/analytics/dashboard-stats"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/analytics/recently-worn"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/analytics/least-worn"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/analytics/monthly-trends"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/analytics/category-stats"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/analytics/not-worn"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/analytics/wardrobe-value"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/analytics/most-worn"] });
-      queryClient.invalidateQueries({ queryKey: [`/api/items/${itemId}`] });
+
+  // Fetch wears for this item to calculate wear count
+  const { data: wears, isLoading: wearsLoading, refetch: refetchWears } = useQuery<any[]>({
+    queryKey: ['/api/wears', { itemId: parseInt(id || '0') }],
+    enabled: !!id
+  });
+
+  const wearCount = wears?.length || 0;
+
+  // Quick wear mutation
+  const quickWearMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('POST', `/api/wear/${id}`);
+    },
+    onSuccess: () => {
+      // Invalidate relevant queries
+      queryClient.invalidateQueries({ queryKey: ['/api/wears'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/wears', { itemId: parseInt(id || '0') }] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/dashboard-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/recently-worn'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/least-worn'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/monthly-trends'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/category-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/not-worn'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/most-worn'] });
       
-      setSuccess(true);
+      setWearLogged(true);
+      refetchWears();
+      
       toast({
-        title: "Wear logged!",
-        description: `${data.item.name} has been logged.`,
+        title: "Wear logged successfully!",
+        description: `You've logged a wear for ${item?.name}.`,
       });
-    }
-  }, [data, toast, itemId]);
-  
-  useEffect(() => {
-    if (error) {
-      setSuccess(false);
+    },
+    onError: (error) => {
       toast({
         title: "Error",
         description: "Failed to log wear. Please try again.",
         variant: "destructive",
       });
+      console.error("Error logging wear:", error);
     }
-  }, [error, toast]);
-  
-  // Handle the case when there's no item ID
-  useEffect(() => {
-    if (!itemId) {
-      setSuccess(false);
-      toast({
-        title: "Error",
-        description: "No item ID provided. Cannot log wear.",
-        variant: "destructive",
-      });
+  });
+
+  const handleLogWear = () => {
+    if (item && !wearLogged) {
+      quickWearMutation.mutate();
     }
-  }, [itemId, toast]);
+  };
+
+  const handleGoToApp = () => {
+    setLocation('/');
+  };
+
+  const handleViewItem = () => {
+    setLocation(`/items/${id}`);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background p-6 flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!item) {
+    return (
+      <div className="min-h-screen bg-background p-6 flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardContent className="p-6 text-center">
+            <h2 className="text-xl font-semibold text-foreground mb-2">Item Not Found</h2>
+            <p className="text-muted-foreground mb-4">The requested item could not be found.</p>
+            <Button onClick={handleGoToApp} className="bg-blue-600 hover:bg-blue-700">
+              Go to App
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
-    <div className="p-6 flex flex-col items-center justify-center min-h-[80vh]">
-      <Card className="w-full max-w-md mx-auto">
-        <CardHeader>
-          <CardTitle className="text-center">
-            {isLoading ? (
-              <Skeleton className="h-8 w-1/2 mx-auto" />
-            ) : success ? (
-              "Wear Logged Successfully!"
-            ) : (
-              "Error Logging Wear"
+    <div className="min-h-screen bg-background p-6 flex items-center justify-center">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center pb-4">
+          <CardTitle className="text-xl font-bold text-foreground">{item.name}</CardTitle>
+          <div className="space-y-2">
+            <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+              {wearCount > 0 
+                ? `Worn ${wearCount} ${wearCount === 1 ? 'time' : 'times'}`
+                : 'Never worn'
+              }
+            </Badge>
+            {item.cost && (
+              <div className="text-sm text-muted-foreground">
+                Current cost per wear: {wearCount > 0 
+                  ? formatCurrency(parseFloat(item.cost.toString()) / wearCount, currencySymbol)
+                  : 'Never worn'
+                }
+              </div>
             )}
-          </CardTitle>
+            {item.cost && wearCount > 0 && (
+              <div className="text-sm text-blue-600 font-medium">
+                After logging: {formatCurrency(parseFloat(item.cost.toString()) / (wearCount + 1), currencySymbol)} per wear
+              </div>
+            )}
+          </div>
         </CardHeader>
         
-        <CardContent>
-          {isLoading ? (
-            <div className="space-y-3">
-              <Skeleton className="h-5 w-full" />
-              <Skeleton className="h-5 w-3/4" />
-            </div>
-          ) : success && data ? (
-            <div className="text-center py-6">
-              <div className="text-5xl mb-4">✅</div>
-              <p className="text-xl font-medium mb-2">{data.item.name}</p>
-              <p className="text-gray-600">Wear has been successfully logged!</p>
+        <CardContent className="space-y-4">
+          {wearLogged ? (
+            <div className="text-center space-y-4">
+              <div className="text-green-600 font-semibold text-lg">
+                ✓ Wear Successfully Logged!
+              </div>
+              <p className="text-muted-foreground">
+                This wear has been added to your wardrobe tracking.
+              </p>
+              <div className="space-y-3">
+                <Button 
+                  onClick={handleViewItem}
+                  className="w-full bg-blue-600 hover:bg-blue-700"
+                >
+                  View Item Details
+                </Button>
+                <Button 
+                  onClick={handleGoToApp}
+                  variant="outline"
+                  className="w-full"
+                >
+                  Go to Wore-drobe App
+                </Button>
+              </div>
             </div>
           ) : (
-            <div className="p-4 bg-red-50 border border-red-200 rounded-md text-red-700 text-center">
-              <p className="mb-2">{error ? (error as Error).message : "Failed to log wear for this item."}</p>
-              <p className="text-sm">Please try again or contact support if the issue persists.</p>
+            <div className="space-y-4">
+              <div className="text-center">
+                <h3 className="font-semibold text-foreground mb-2">Quick Wear Logging</h3>
+                <p className="text-sm text-muted-foreground">
+                  Tap the button below to log that you wore this item today.
+                </p>
+              </div>
+              
+              <Button 
+                onClick={handleLogWear}
+                disabled={quickWearMutation.isPending}
+                className="w-full bg-blue-600 hover:bg-blue-700 py-3 text-lg"
+              >
+                {quickWearMutation.isPending ? (
+                  <div className="flex items-center gap-2">
+                    <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    Logging Wear...
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                    Log Wear for Today
+                  </div>
+                )}
+              </Button>
+              
+              <div className="space-y-2">
+                <Button 
+                  onClick={handleViewItem}
+                  variant="outline"
+                  className="w-full"
+                >
+                  View Item Details
+                </Button>
+                <Button 
+                  onClick={handleGoToApp}
+                  variant="outline"
+                  className="w-full"
+                >
+                  Go to Wore-drobe App
+                </Button>
+              </div>
             </div>
           )}
         </CardContent>
-        
-        <CardFooter className="flex justify-center gap-4">
-          <Link href="/">
-            <Button variant="outline">
-              Go to Dashboard
-            </Button>
-          </Link>
-          
-          <Link href="/items">
-            <Button>
-              View All Items
-            </Button>
-          </Link>
-        </CardFooter>
       </Card>
     </div>
   );
