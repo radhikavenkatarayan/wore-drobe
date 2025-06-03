@@ -145,11 +145,11 @@ export default function Home() {
           value={stats ? (stats.totalValue.startsWith('$') ? currencySymbol + stats.totalValue.substring(1) : currencySymbol + stats.totalValue) : currencySymbol + "0"}
           change={stats && stats.totalValueChange ? stats.totalValueChange.replace('$', currencySymbol) : ""}
           icon={
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           }
-          iconBgColor="bg-green-100"
+          iconBgColor="bg-blue-50"
           isLoading={statsLoading}
         />
         
@@ -158,11 +158,11 @@ export default function Home() {
           value={stats?.wearsThisMonth.toString() || "0"}
           change={stats?.wearsThisMonthChange || ""}
           icon={
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-violet-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
           }
-          iconBgColor="bg-violet-100"
+          iconBgColor="bg-blue-50"
           isLoading={statsLoading}
         />
         
@@ -171,11 +171,11 @@ export default function Home() {
           value={stats?.avgCostPerWear ? (stats.avgCostPerWear.startsWith('$') ? currencySymbol + stats.avgCostPerWear.substring(1) : currencySymbol + stats.avgCostPerWear) : currencySymbol + "0.00"}
           change={`${parseFloat(stats?.avgCostPerWearChange || "0") < 0 ? "" : "+"}${currencySymbol}${stats?.avgCostPerWearChange || "0.00"} from last month`}
           icon={
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           }
-          iconBgColor="bg-amber-100"
+          iconBgColor="bg-blue-50"
           isLoading={statsLoading}
         />
       </div>
@@ -191,7 +191,7 @@ export default function Home() {
           </Button>
         </Link>
         <Link href="/items">
-          <Button className="w-full h-full py-8 bg-green-600 hover:bg-green-700 flex flex-col items-center justify-center gap-3">
+          <Button className="w-full h-full py-8 bg-blue-500 hover:bg-blue-600 flex flex-col items-center justify-center gap-3">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
             </svg>
@@ -199,7 +199,7 @@ export default function Home() {
           </Button>
         </Link>
         <Link href="/wears">
-          <Button className="w-full h-full py-8 bg-amber-600 hover:bg-amber-700 flex flex-col items-center justify-center gap-3">
+          <Button className="w-full h-full py-8 bg-blue-400 hover:bg-blue-500 flex flex-col items-center justify-center gap-3">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
