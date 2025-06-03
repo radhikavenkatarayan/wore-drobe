@@ -1,65 +1,46 @@
-import { useState, useRef } from "react";
-import { useAuth } from "@/hooks/use-auth";
+import { useState, useEffect } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { apiRequest } from "@/lib/queryClient";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2, User, Mail, UserCircle, Key, Clock, UserPlus, Upload, Camera } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
-const profileSchema = z.object({
-  username: z.string().min(3, "Username must be at least 3 characters"),
-  email: z.string().email("Please enter a valid email address"),
-  firstName: z.string().optional(),
-  lastName: z.string().optional(),
-});
-
-type ProfileFormValues = z.infer<typeof profileSchema>;
+interface User {
+  id: number;
+  username: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  profileImageUrl?: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export default function ProfilePage() {
-  const { user } = useAuth();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const form = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileSchema),
-    defaultValues: {
-      username: user?.username || "",
-      email: user?.email || "",
-      firstName: user?.firstName || "",
-      lastName: user?.lastName || "",
-    },
+  
+  const { data: user, isLoading } = useQuery<User>({
+    queryKey: ['/api/user']
   });
 
   const updateProfileMutation = useMutation({
-    mutationFn: async (data: ProfileFormValues) => {
+    mutationFn: async (data: { firstName: string; lastName: string; email: string }) => {
       const res = await apiRequest("PATCH", "/api/user/profile", data);
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.message || "Failed to update profile");
-      }
       return await res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(['/api/user'], updatedUser);
+      setIsEditing(false);
       toast({
         title: "Profile updated",
         description: "Your profile has been updated successfully.",
       });
-      setIsEditing(false);
     },
-    onError: (error) => {
+    onError: (error: Error) => {
       toast({
         title: "Update failed",
         description: error.message,
@@ -68,330 +49,209 @@ export default function ProfilePage() {
     },
   });
 
-  // Handle file upload
-  const uploadProfileImageMutation = useMutation({
-    mutationFn: async (file: File) => {
-      const formData = new FormData();
-      formData.append('profileImage', file);
-      
-      const res = await fetch('/api/user/profile/image', {
-        method: 'POST',
-        credentials: 'include',
-        body: formData,
-      });
-      
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.message || 'Failed to upload image');
-      }
-      
-      return await res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
-      toast({
-        title: 'Profile image updated',
-        description: 'Your profile image has been updated successfully.',
-      });
-      setIsUploading(false);
-    },
-    onError: (error) => {
-      toast({
-        title: 'Upload failed',
-        description: error.message,
-        variant: 'destructive',
-      });
-      setIsUploading(false);
-    },
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
   });
-  
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    
-    // Validate file type
-    const fileType = file.type;
-    if (!fileType.startsWith('image/')) {
-      toast({
-        title: 'Invalid file type',
-        description: 'Please select an image file (JPG, PNG, etc.)',
-        variant: 'destructive',
+
+  // Update form data when user data loads
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
+        email: user.email || "",
       });
-      return;
     }
-    
-    // Validate file size (max 5MB)
-    const fileSize = file.size / 1024 / 1024; // Convert to MB
-    if (fileSize > 5) {
-      toast({
-        title: 'File too large',
-        description: 'Please select an image less than 5MB',
-        variant: 'destructive',
-      });
-      return;
-    }
-    
-    setIsUploading(true);
-    uploadProfileImageMutation.mutate(file);
-  };
-  
-  const triggerFileInput = () => {
-    fileInputRef.current?.click();
+  }, [user]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateProfileMutation.mutate(formData);
   };
 
-  const onSubmit = (data: ProfileFormValues) => {
-    updateProfileMutation.mutate(data);
+  const handleCancel = () => {
+    if (user) {
+      setFormData({
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
+        email: user.email || "",
+      });
+    }
+    setIsEditing(false);
   };
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-2xl mx-auto">
+          <div className="animate-pulse">
+            <div className="h-8 bg-gray-200 rounded w-1/3 mb-6"></div>
+            <div className="bg-white rounded-lg border p-6">
+              <div className="h-6 bg-gray-200 rounded w-1/4 mb-4"></div>
+              <div className="space-y-4">
+                <div className="h-4 bg-gray-200 rounded w-full"></div>
+                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                <div className="h-4 bg-gray-200 rounded w-5/6"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!user) {
     return (
-      <div className="container h-screen flex items-center justify-center">
-        <div className="flex flex-col items-center gap-2">
-          <Loader2 className="h-10 w-10 animate-spin text-primary" />
-          <p className="text-muted-foreground">Loading profile...</p>
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-2xl mx-auto text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Profile Not Found</h1>
+          <p className="text-gray-600">Unable to load user profile. Please try again later.</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="container py-10">
-      <div className="mb-10 space-y-3">
-        <div className="flex items-center gap-2">
-          <UserCircle className="h-8 w-8 text-primary" />
-          <h1 className="text-3xl font-bold">Your Profile</h1>
-        </div>
-        <p className="text-muted-foreground max-w-2xl">
-          Manage your personal information and account settings. Keep your profile updated to get the most out of your wardrobe tracking experience.
-        </p>
-        <Separator className="mt-6" />
-      </div>
-      
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl">
-        <div className="md:col-span-2 space-y-6">
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex items-center gap-2">
-                <User className="h-5 w-5 text-primary" />
-                <CardTitle>Your Information</CardTitle>
-              </div>
-              <CardDescription>
-                View and update your personal details
-              </CardDescription>
-            </CardHeader>
-            <Separator />
-            <CardContent className="pt-6">
-              {isEditing ? (
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                    <FormField
-                      control={form.control}
-                      name="username"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Username</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email</FormLabel>
-                          <FormControl>
-                            <Input type="email" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="firstName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>First Name</FormLabel>
-                            <FormControl>
-                              <Input {...field} value={field.value || ""} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name="lastName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Last Name</FormLabel>
-                            <FormControl>
-                              <Input {...field} value={field.value || ""} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    
-                    <div className="flex space-x-2 pt-4">
-                      <Button 
-                        type="submit" 
-                        disabled={updateProfileMutation.isPending}
-                      >
-                        {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
-                      </Button>
-                      <Button 
-                        type="button" 
-                        variant="outline" 
-                        onClick={() => setIsEditing(false)}
-                      >
-                        Cancel
-                      </Button>
-                    </div>
-                  </form>
-                </Form>
-              ) : (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <User className="h-4 w-4 text-muted-foreground" />
-                        <Label className="text-sm text-muted-foreground">Username</Label>
-                      </div>
-                      <p className="font-medium">{user.username}</p>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Mail className="h-4 w-4 text-muted-foreground" />
-                        <Label className="text-sm text-muted-foreground">Email</Label>
-                      </div>
-                      <p className="font-medium">{user.email}</p>
-                    </div>
-                  </div>
-                  
-                  <Separator className="my-2" />
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label className="text-sm text-muted-foreground">First Name</Label>
-                      <p className="font-medium">{user.firstName || "-"}</p>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label className="text-sm text-muted-foreground">Last Name</Label>
-                      <p className="font-medium">{user.lastName || "-"}</p>
-                    </div>
-                  </div>
-                  
-                  <div className="pt-4">
-                    <Button onClick={() => setIsEditing(true)} className="gap-2">
-                      <User className="h-4 w-4" />
-                      Edit Profile
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+    <div className="container mx-auto px-4 py-8">
+      <div className="max-w-2xl mx-auto">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Profile Settings</h1>
+          <p className="text-gray-600">Manage your account information and preferences</p>
         </div>
 
-        <div className="space-y-6">
-          {/* Profile Image Card */}
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex items-center gap-2">
-                <UserCircle className="h-5 w-5 text-primary" />
-                <CardTitle>Profile Picture</CardTitle>
-              </div>
-              <CardDescription>
-                Upload or update your profile image
-              </CardDescription>
-            </CardHeader>
-            <Separator />
-            <CardContent className="pt-6">
-              <div className="flex flex-col items-center space-y-4">
-                <div className="relative rounded-full overflow-hidden h-32 w-32">
-                  <Avatar className="h-full w-full">
-                    <AvatarImage 
-                      src={(user as any).profileImageUrl ? `/uploads/${(user as any).profileImageUrl}` : undefined} 
-                      alt={user.username}
-                    />
-                    <AvatarFallback className="text-2xl">
-                      {user.firstName && user.lastName 
-                        ? `${user.firstName[0]}${user.lastName[0]}` 
-                        : user.username.slice(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
+        <Card>
+          <CardHeader>
+            <CardTitle>Personal Information</CardTitle>
+            <CardDescription>
+              Update your personal details and contact information
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {!isEditing ? (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <Label className="text-sm font-medium text-gray-500">First Name</Label>
+                    <p className="mt-1 text-sm text-gray-900">{user.firstName || "Not set"}</p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium text-gray-500">Last Name</Label>
+                    <p className="mt-1 text-sm text-gray-900">{user.lastName || "Not set"}</p>
+                  </div>
                 </div>
                 
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileUpload}
-                  accept="image/*"
-                  className="hidden"
-                />
-                
-                <Button 
-                  onClick={triggerFileInput} 
-                  variant="outline" 
-                  className="gap-2"
-                  disabled={isUploading}
-                >
-                  {isUploading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Uploading...
-                    </>
-                  ) : (
-                    <>
-                      <Camera className="h-4 w-4" />
-                      Change Picture
-                    </>
-                  )}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Account Card */}
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex items-center gap-2">
-                <Clock className="h-5 w-5 text-primary" />
-                <CardTitle>Account</CardTitle>
-              </div>
-              <CardDescription>
-                Account details
-              </CardDescription>
-            </CardHeader>
-            <Separator />
-            <CardContent className="pt-6">
-              <div className="space-y-4">
                 <div>
-                  <Label className="text-sm text-muted-foreground">Member Since</Label>
-                  <p className="font-medium">
-                    {new Date(user.createdAt).toLocaleDateString(undefined, {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric"
-                    })}
-                  </p>
+                  <Label className="text-sm font-medium text-gray-500">Email Address</Label>
+                  <p className="mt-1 text-sm text-gray-900">{user.email}</p>
+                </div>
+                
+                <div>
+                  <Label className="text-sm font-medium text-gray-500">Username</Label>
+                  <p className="mt-1 text-sm text-gray-900">{user.username}</p>
+                </div>
+                
+                <Separator />
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <Label className="text-sm font-medium text-gray-500">Member Since</Label>
+                    <p className="mt-1 text-sm text-gray-900">
+                      {new Date(user.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium text-gray-500">Last Updated</Label>
+                    <p className="mt-1 text-sm text-gray-900">
+                      {new Date(user.updatedAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="flex justify-end">
+                  <Button onClick={() => setIsEditing(true)}>
+                    Edit Profile
+                  </Button>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <Label htmlFor="firstName">First Name</Label>
+                    <Input
+                      id="firstName"
+                      value={formData.firstName}
+                      onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                      placeholder="Enter your first name"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="lastName">Last Name</Label>
+                    <Input
+                      id="lastName"
+                      value={formData.lastName}
+                      onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                      placeholder="Enter your last name"
+                    />
+                  </div>
+                </div>
+                
+                <div>
+                  <Label htmlFor="email">Email Address</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    placeholder="Enter your email address"
+                  />
+                </div>
+                
+                <div className="flex justify-end space-x-3">
+                  <Button type="button" variant="outline" onClick={handleCancel}>
+                    Cancel
+                  </Button>
+                  <Button 
+                    type="submit" 
+                    disabled={updateProfileMutation.isPending}
+                  >
+                    {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
+                  </Button>
+                </div>
+              </form>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Testing Information Card */}
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle className="text-primary">Testing Environment</CardTitle>
+            <CardDescription>
+              This is a test version of Wore-drobe. Your feedback helps us improve the app!
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-start">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-blue-500 mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div className="text-sm">
+                  <p className="font-medium text-blue-900 mb-2">How to help us test:</p>
+                  <ul className="text-blue-800 space-y-1 list-disc list-inside">
+                    <li>Try adding clothing items and logging when you wear them</li>
+                    <li>Explore the analytics dashboard and sustainability features</li>
+                    <li>Test the QR code generation for quick wear logging</li>
+                    <li>Use the feedback button in the sidebar to share your thoughts</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

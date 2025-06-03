@@ -13,6 +13,7 @@ interface SidebarProps {
 
 export function Sidebar({ mobileMenuOpen, setMobileMenuOpen }: SidebarProps) {
   const [location] = useLocation();
+  const [showFeedback, setShowFeedback] = useState(false);
   const { user, logoutMutation } = useAuth();
   
   const { data: categories } = useQuery<Category[]>({ 
@@ -153,6 +154,21 @@ export function Sidebar({ mobileMenuOpen, setMobileMenuOpen }: SidebarProps) {
           </div>
         )}
         
+        {/* Feedback Button */}
+        <div className="mt-8 px-3">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowFeedback(true)}
+            className="w-full text-primary border-primary hover:bg-primary hover:text-white"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            Give Feedback
+          </Button>
+        </div>
+        
         {user && (
           <div className="mt-8 border-t pt-4">
             <div className="px-3 flex items-center justify-between">
@@ -180,6 +196,11 @@ export function Sidebar({ mobileMenuOpen, setMobileMenuOpen }: SidebarProps) {
           </div>
         )}
       </nav>
+      
+      {/* Feedback Form Modal */}
+      {showFeedback && (
+        <FeedbackForm onClose={() => setShowFeedback(false)} />
+      )}
     </div>
   );
 }
