@@ -543,6 +543,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(500).json({ message: "Failed to get sustainability analysis", error: error.message });
     }
   });
+
+  // Feedback Routes
+  app.post(`${apiPrefix}/feedback`, async (req, res) => {
+    try {
+      const { email, category, rating, feedback, browserInfo, timestamp, page } = req.body;
+      
+      // Log feedback to console for testing purposes
+      console.log('=== USER FEEDBACK ===');
+      console.log('Timestamp:', timestamp);
+      console.log('Page:', page);
+      console.log('Email:', email || 'Anonymous');
+      console.log('Category:', category);
+      console.log('Rating:', rating);
+      console.log('Feedback:', feedback);
+      console.log('Browser Info:', browserInfo ? JSON.parse(browserInfo) : 'N/A');
+      console.log('=====================');
+      
+      return res.status(201).json({ 
+        message: "Feedback received successfully",
+        id: Date.now()
+      });
+    } catch (error) {
+      console.error("Error processing feedback:", error);
+      return res.status(500).json({ message: "Failed to process feedback" });
+    }
+  });
+
+  // User Profile Routes (Simple implementation for testing)
+  app.get(`${apiPrefix}/user`, async (req, res) => {
+    const mockUser = {
+      id: 1,
+      username: "tester",
+      email: "tester@wore-drobe.app",
+      firstName: "Test",
+      lastName: "User",
+      profileImageUrl: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    
+    return res.json(mockUser);
+  });
+
+  app.patch(`${apiPrefix}/user/profile`, async (req, res) => {
+    try {
+      const { firstName, lastName, email } = req.body;
+      
+      const updatedUser = {
+        id: 1,
+        username: "tester",
+        email: email || "tester@wore-drobe.app",
+        firstName: firstName || "Test",
+        lastName: lastName || "User",
+        profileImageUrl: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      return res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      return res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
   
   const httpServer = createServer(app);
   return httpServer;
