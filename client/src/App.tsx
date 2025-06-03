@@ -50,19 +50,19 @@ function Router() {
             </div>
             
             <Switch>
-              <ProtectedRoute path="/" component={Home} />
-              <ProtectedRoute path="/dashboard" component={Dashboard} />
-              <ProtectedRoute path="/items" component={Items} />
-              <ProtectedRoute path="/add" component={AddItem} />
-              <ProtectedRoute path="/items/:id/edit" component={EditItem} />
-              <ProtectedRoute path="/wears" component={LogWear} />
-              <ProtectedRoute path="/analytics" component={Analytics} />
-              <ProtectedRoute path="/settings" component={SettingsPage} />
-              <ProtectedRoute path="/profile" component={ProfilePage} />
-              <ProtectedRoute path="/items/:id/qr" component={ItemQRCode} />
-              <ProtectedRoute path="/items/:id" component={ItemDetail} />
-              <ProtectedRoute path="/wear" component={QuickWear} />
-              <ProtectedRoute path="/wear-success" component={WearSuccess} />
+              <Route path="/" component={Home} />
+              <Route path="/dashboard" component={Dashboard} />
+              <Route path="/items" component={Items} />
+              <Route path="/add" component={AddItem} />
+              <Route path="/items/:id/edit" component={EditItem} />
+              <Route path="/wears" component={LogWear} />
+              <Route path="/analytics" component={Analytics} />
+              <Route path="/settings" component={SettingsPage} />
+              <Route path="/profile" component={ProfilePage} />
+              <Route path="/items/:id/qr" component={ItemQRCode} />
+              <Route path="/items/:id" component={ItemDetail} />
+              <Route path="/wear" component={QuickWear} />
+              <Route path="/wear-success" component={WearSuccess} />
 
               <Route component={NotFound} />
             </Switch>
