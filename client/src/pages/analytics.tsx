@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import ChartCard from "@/components/chart-card";
 import SwitchableChart from "@/components/switchable-chart";
 import AIRecommendations from "@/components/ai-recommendations";
+import WardrobeWrapped from "@/components/wardrobe-wrapped";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -17,6 +20,8 @@ import { LeastWornItem, CategoryStats, WearSummary, DashboardStats, MostWornItem
 import { Settings } from "@shared/schema";
 
 export default function Analytics() {
+  const [showWrapped, setShowWrapped] = useState(false);
+  
   // Fetch currency settings directly with react-query
   const { data: settings } = useQuery<Settings>({
     queryKey: ['/api/settings']
@@ -48,11 +53,31 @@ export default function Analytics() {
   const mostWornItems = dashboardStats?.mostWornItem ? [dashboardStats.mostWornItem] : [];
   
   return (
-    <div className="p-6">
+    <div className="p-4 md:p-6">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-800">Analytics</h2>
-        <p className="text-gray-600">Insights about your wardrobe usage</p>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-800">Analytics</h2>
+            <p className="text-gray-600">Insights about your wardrobe usage</p>
+          </div>
+          <Button 
+            onClick={() => setShowWrapped(true)}
+            className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 py-2 shadow-lg"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            Wardrobe Wrapped
+          </Button>
+        </div>
       </div>
+      
+      {showWrapped && (
+        <WardrobeWrapped 
+          year={new Date().getFullYear()}
+          onClose={() => setShowWrapped(false)} 
+        />
+      )}
       
       {/* Switchable Charts */}
       <div className="mb-8">

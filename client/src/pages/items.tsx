@@ -205,16 +205,16 @@ export default function Items() {
   };
   
   return (
-    <div className="p-6">
-      <div className="mb-6">
+    <div className="p-4 md:p-6">
+      <div className="mb-4 md:mb-6">
         <h2 className="text-2xl font-bold text-gray-800">My Items</h2>
         <p className="text-gray-600">Manage your wardrobe items</p>
       </div>
       
       {/* Filters and Controls */}
-      <Card className="mb-6">
-        <CardContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <Card className="mb-4 md:mb-6">
+        <CardContent className="p-3 md:p-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
             <div>
               <Input
                 placeholder="Search items..."
