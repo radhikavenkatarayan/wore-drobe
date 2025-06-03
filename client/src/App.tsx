@@ -36,11 +36,11 @@ function Router() {
           
           <div className="flex-1 overflow-auto">
             {/* Mobile Header */}
-            <div className="md:hidden bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-              <h1 className="text-lg font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Wore-drobe</h1>
+            <div className="md:hidden bg-card border-b border-border p-4 flex items-center justify-between shadow-sm">
+              <h1 className="text-lg font-bold bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 bg-clip-text text-transparent">Wore-drobe</h1>
               <button 
                 type="button" 
-                className="text-gray-500 hover:text-gray-600"
+                className="text-muted-foreground hover:text-foreground transition-colors"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

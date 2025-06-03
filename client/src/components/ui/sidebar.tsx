@@ -26,13 +26,13 @@ export function Sidebar({ mobileMenuOpen, setMobileMenuOpen }: SidebarProps) {
     closeMenu();
   };
   
-  const sidebarClasses = `bg-white border-r border-gray-200 w-full md:w-64 flex-shrink-0 md:h-screen 
+  const sidebarClasses = `bg-sidebar border-r border-sidebar-border w-full md:w-64 flex-shrink-0 md:h-screen 
     overflow-y-auto shadow-sm ${mobileMenuOpen ? 'fixed inset-0 z-40' : 'hidden md:block'}`;
 
   return (
     <div className={sidebarClasses}>
-      <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-        <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Wore-drobe</h1>
+      <div className="p-4 border-b border-sidebar-border flex justify-between items-center">
+        <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 bg-clip-text text-transparent">Wore-drobe</h1>
         <button
           className="md:hidden text-gray-500 hover:text-gray-600"
           onClick={closeMenu}
