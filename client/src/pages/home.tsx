@@ -43,19 +43,19 @@ export default function Home() {
                   src={(user as any)?.profileImageUrl ? `/uploads/${(user as any).profileImageUrl}` : undefined} 
                   alt={user?.username || ''}
                 />
-                <AvatarFallback className="text-xl">
-                  {user?.firstName && user?.lastName 
-                    ? `${user.firstName[0]}${user.lastName[0]}` 
-                    : user?.username?.slice(0, 2).toUpperCase()}
+                <AvatarFallback className="text-xl bg-primary text-white">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
                 </AvatarFallback>
               </Avatar>
             </div>
             <div>
               <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 mb-1">
-                Welcome, {user?.firstName || user?.username}!
+                Welcome to Wore-drobe
               </h2>
               <p className="text-gray-600">
-                Track what you wear. Love what you own. Mindful fashion starts here.
+                Where your clothes finally get the screen time they deserve.
               </p>
             </div>
           </div>
@@ -107,19 +107,19 @@ export default function Home() {
                 src={(user as any)?.profileImageUrl ? `/uploads/${(user as any).profileImageUrl}` : undefined} 
                 alt={user?.username || ''}
               />
-              <AvatarFallback className="text-xl">
-                {user?.firstName && user?.lastName 
-                  ? `${user.firstName[0]}${user.lastName[0]}` 
-                  : user?.username?.slice(0, 2).toUpperCase()}
+              <AvatarFallback className="text-xl bg-primary text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
               </AvatarFallback>
             </Avatar>
           </div>
           <div>
             <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 mb-1">
-              Welcome, {user?.firstName || user?.username}!
+              Welcome to Wore-drobe
             </h2>
             <p className="text-gray-600">
-              Track what you wear. Love what you own. Mindful fashion starts here.
+              Where your clothes finally get the screen time they deserve.
             </p>
           </div>
         </div>
