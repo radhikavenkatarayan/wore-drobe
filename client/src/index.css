@@ -44,10 +44,10 @@
 
     /* Beautiful blue chart colors */
     --chart-1: 210 90% 58%;
-    --chart-2: 200 90% 65%;
-    --chart-3: 185 80% 55%;
+    --chart-2: 215 85% 62%;
+    --chart-3: 205 80% 55%;
     --chart-4: 220 85% 65%;
-    --chart-5: 230 75% 70%;
+    --chart-5: 200 75% 60%;
 
     /* Sidebar with deeper blue accent */
     --sidebar-background: 210 25% 98%;
@@ -92,10 +92,10 @@
 
     /* Dark mode chart colors */
     --chart-1: 210 90% 65%;
-    --chart-2: 200 85% 70%;
-    --chart-3: 185 75% 60%;
+    --chart-2: 215 80% 68%;
+    --chart-3: 205 75% 62%;
     --chart-4: 220 80% 70%;
-    --chart-5: 230 70% 75%;
+    --chart-5: 200 70% 65%;
 
     /* Dark sidebar */
     --sidebar-background: 215 25% 9%;
